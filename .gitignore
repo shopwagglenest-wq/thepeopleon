@@ -1,0 +1,15 @@
+# by-code yuEZ
+# Uygulama ekranları sunucuda durur, depoya yalnız telefon kabukları gider
+/ekran/
+*.md
+*.jks
+*.keystore
+*.p12
+*.mobileprovision
+.env*
+build/
+.gradle/
+local.properties
+/ios/PeopleOn.xcodeproj/
+/ios/Info.plist
+/ios/cikti/

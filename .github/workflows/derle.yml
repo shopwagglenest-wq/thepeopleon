@@ -1,0 +1,51 @@
+# by-code yuEZ
+# IPA ve APK üretir. Dosyalar çalışmanın sonunda "Artifacts" bölümünden iner.
+name: Derle
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: read }
+jobs:
+  iphone:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults: { run: { working-directory: ios } }
+    steps:
+      - uses: actions/checkout@v5
+      - run: brew install xcodegen && xcodegen generate
+      - name: IPA
+        run: |
+          set -o pipefail
+          xcodebuild -project PeopleOn.xcodeproj -scheme PeopleOn -configuration Release -sdk iphoneos -derivedDataPath cikti CODE_SIGNING_ALLOWED=NO build | tail -40
+          mkdir Payload
+          cp -R cikti/Build/Products/Release-iphoneos/PeopleOn.app Payload/
+          zip -qry PeopleOn.ipa Payload
+      - uses: actions/upload-artifact@v4
+        with: { name: PeopleOn-iPhone, path: ios/PeopleOn.ipa, if-no-files-found: error }
+      - name: Simülatörde aç, ekran görüntüsü al
+        run: |
+          set -o pipefail
+          xcodebuild -project PeopleOn.xcodeproj -scheme PeopleOn -configuration Debug -sdk iphonesimulator -derivedDataPath cikti CODE_SIGNING_ALLOWED=NO build | tail -5
+          TEL=$(xcrun simctl list devices available | grep -m1 -E "iPhone [0-9]+" | grep -oE "[0-9A-F-]{36}")
+          xcrun simctl boot "$TEL"
+          xcrun simctl bootstatus "$TEL" -b
+          xcrun simctl install "$TEL" cikti/Build/Products/Debug-iphonesimulator/PeopleOn.app
+          xcrun simctl launch "$TEL" com.thepeopleon.app
+          sleep 25
+          xcrun simctl io "$TEL" screenshot ekran.png
+      - uses: actions/upload-artifact@v4
+        with: { name: ekran-iPhone, path: ios/ekran.png }
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults: { run: { working-directory: android } }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+      - run: gradle --no-daemon lintDebug assembleDebug bundleRelease
+      - run: cp app/build/outputs/apk/debug/app-debug.apk PeopleOn.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: PeopleOn-Android, path: android/PeopleOn.apk, if-no-files-found: error }
