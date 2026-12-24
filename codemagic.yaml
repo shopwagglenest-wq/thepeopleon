@@ -1,0 +1,43 @@
+# by-code yuEZ
+workflows:
+  iphone:
+    name: iPhone (IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      xcode: latest
+    scripts:
+      - name: Projeyi oluştur
+        script: |
+          which xcodegen || brew install xcodegen
+          cd ios && xcodegen generate
+      - name: Derle
+        script: |
+          set -o pipefail
+          cd ios
+          xcodebuild -project PeopleOn.xcodeproj -scheme PeopleOn -configuration Release -sdk iphoneos -derivedDataPath cikti CODE_SIGNING_ALLOWED=NO build | tail -60
+      - name: IPA yap
+        script: |
+          cd ios
+          mkdir Payload
+          cp -R cikti/Build/Products/Release-iphoneos/PeopleOn.app Payload/
+          zip -qry PeopleOn.ipa Payload
+    artifacts:
+      - ios/PeopleOn.ipa
+  android:
+    name: Android (APK)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      java: 17
+    scripts:
+      - name: Derle
+        script: |
+          curl -fsSLo "$HOME/gradle.zip" https://services.gradle.org/distributions/gradle-8.14.3-bin.zip
+          unzip -q "$HOME/gradle.zip" -d "$HOME"
+          cd android
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          "$HOME/gradle-8.14.3/bin/gradle" --no-daemon lintDebug assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk PeopleOn.apk
+    artifacts:
+      - android/PeopleOn.apk
