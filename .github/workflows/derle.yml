@@ -1,10 +1,10 @@
 # by-code yuEZ
-# IPA ve APK üretir. Dosyalar çalışmanın sonunda "Artifacts" bölümünden iner.
+# IPA ve APK üretir. Dosyalar "Releases" bölümündeki deneme sürümünden iner.
 name: Derle
 on:
   push: { branches: [main] }
   workflow_dispatch:
-permissions: { contents: read }
+permissions: { contents: write }
 jobs:
   iphone:
     runs-on: macos-26
@@ -22,6 +22,11 @@ jobs:
           zip -qry PeopleOn.ipa Payload
       - uses: actions/upload-artifact@v4
         with: { name: PeopleOn-iPhone, path: ios/PeopleOn.ipa, if-no-files-found: error }
+      - name: Deneme sürümüne koy
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release create deneme --prerelease --title "Deneme sürümü" --notes "by-code yuEZ" || true
+          gh release upload deneme PeopleOn.ipa --clobber
       - name: Simülatörde aç, ekran görüntüsü al
         run: |
           set -o pipefail
@@ -49,3 +54,8 @@ jobs:
       - run: cp app/build/outputs/apk/debug/app-debug.apk PeopleOn.apk
       - uses: actions/upload-artifact@v4
         with: { name: PeopleOn-Android, path: android/PeopleOn.apk, if-no-files-found: error }
+      - name: Deneme sürümüne koy
+        env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+        run: |
+          gh release create deneme --prerelease --title "Deneme sürümü" --notes "by-code yuEZ" || true
+          gh release upload deneme PeopleOn.apk --clobber
