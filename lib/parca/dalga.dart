@@ -27,7 +27,7 @@ class _DalgaSaatiState extends State<DalgaSaati> with SingleTickerProviderStateM
   Widget build(BuildContext context) => widget.child;
 }
 
-double _oyna(double z, num i) => .5 * sin(z * .8 + i * .55) * (.8 + .2 * sin(z * .31 + i));
+double _oyna(double z, num i) => .5 * sin(z * 1.05 + i * .55) * (.8 + .2 * sin(z * .31 + i));
 
 // Sağ üst köşeden inen üç şerit. Her şerit dört noktalı bir eğridir: x ekran eninin payı, y piksel.
 typedef _Egri = List<Offset>;
@@ -48,7 +48,7 @@ void koseDalgasi(Canvas t, Size s, double z, {double k = 1, double uye = 0, doub
     final kk = ((k * 1.25 - i * .08)).clamp(0.0, 1.0);
     Offset n(int j) {
       final hedef = Offset.lerp(_kose[i][j], _egik[i][j], uye)!, p = kk >= 1 ? hedef : Offset.lerp(_supuren[i][j], hedef, kk)!;
-      return Offset(p.dx * w + 4 * _oyna(z, i + j), p.dy * boy / 145 + (p.dy < 0 ? 0 : 5 * _oyna(z, i * 2 + j + 1)));
+      return Offset(p.dx * w + 18 * _oyna(z, i + j), p.dy * boy / 145 + (p.dy < 0 ? 0 : 20 * _oyna(z, i * 1.1 + j * .9 + 1)));
     }
     final a = n(0), b = n(1), c = n(2), d = n(3);
     final p = Path()..moveTo(a.dx, a.dy)..cubicTo(b.dx, b.dy, c.dx, c.dy, d.dx, d.dy)..lineTo(w + 4, d.dy)..lineTo(w + 4, -2)..lineTo(a.dx, -2)..close();
@@ -62,7 +62,7 @@ void zeminCiz(Canvas t, Size s, double z, {double gir = 1}) {
   t.drawRect(Offset.zero & s, Paint()..color = kum);
   const yer = [.449, .626, .757, .868];
   for (var i = 0; i < 4; i++) {
-    final b = h * yer[i] + (1 - gir) * h * (.5 + i * .12), o = 4 * _oyna(z * .7, i * 2 + 3), e = h * .034;
+    final b = h * yer[i] + (1 - gir) * h * (.5 + i * .12), o = 12 * _oyna(z * .7, i * 2 + 3), e = h * .034;
     t.drawPath(Path()..moveTo(-1, b + o)..cubicTo(w * .15, b - e * .95 + o, w * .3, b - e * .8 - o, w * .5, b - e * .22)..cubicTo(w * .68, b + e * .32 + o, w * .84, b - e * .5, w + 1, b - e * 1.6 - o)..lineTo(w + 1, h + 1)..lineTo(-1, h + 1)..close(), Paint()..color = zeminDalga[i]);
   }
 }
@@ -88,7 +88,7 @@ Path koyuAlan(Size s, double alt, double z, {double dalga = 0, double kose = 0})
   double y(double x) {
     final u = x / w, m = min(x, w - x), k = m < r ? r - sqrt(max(0, r * r - (r - m) * (r - m))) : 0.0;
     final kivrim = u < .47 ? .5 - .5 * cos(pi * u / .47) : .15 + .425 * (1 + cos(pi * min(1, (u - .47) / .45)));
-    return alt - dalga * kivrim + (dalga > 0 ? dalga * .16 * _oyna(z, u * 5 + 2) : 0) + (kose < 0 ? -k : k);
+    return alt - dalga * kivrim + (dalga > 0 ? dalga * .5 * _oyna(z, u * 6 + 2) : 0) + (kose < 0 ? -k : k);
   }
   for (var x = 0.0; x < w; x += x < r || x > w - r - 4 ? 1.5 : 5) { p.lineTo(x, y(x)); }
   return p..lineTo(w + 1, y(w))..lineTo(w + 1, -200)..close();

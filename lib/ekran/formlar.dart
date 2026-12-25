@@ -26,7 +26,7 @@ void yeniAday([J eski = const {}, String yol = '/adaylar']) => dene(() async {
         Future.delayed(const Duration(milliseconds: 260), () => git(AdayEkrani(r['id'], {'ad': v['ad']})));
       });
     });
-void adayDuzenle(J a) => formAc(baslik: c('Bilgileri düzenle'), alt: a['ad'], kisi: a['ad'], dugme: c('Kaydet'), alanlar: _adayAlanlari(a), gonder: (v) async { await sunucu.gonder('/adaylar/${a['id']}', v); haber(c('Aday bilgileri düzenlendi')); yenileHepsi(); });
+void adayDuzenle(J a) => formAc(baslik: c('Bilgileri düzenle'), alt: a['ad'], kisi: Yuz.k(a, boy: 52), dugme: c('Kaydet'), alanlar: _adayAlanlari(a), gonder: (v) async { await sunucu.gonder('/adaylar/${a['id']}', v); haber(c('Aday bilgileri düzenlendi')); yenileHepsi(); });
 
 void talepFormu([J? t]) => dene(() async {
       final yer = oturum.admin && t == null ? await firmalar('otel') : const <String, String>{};
@@ -40,7 +40,7 @@ void yeniFirma([J eski = const {}, String? tur]) => formAc(baslik: c('Yeni firma
       Alan('tur', c('Tür'), tur: 'secim', secenek: {'acenta': c('Acenta'), 'otel': c('Otel')}, deger: tur), Alan('ad', c('Firma adı')), Alan('ulke', c('Ülke'), tur: 'secim', secenek: ulkeSecenek(), deger: tur == null ? null : 'TR'), Alan('sehir', c('Şehir'), enCok: 80),
       Alan('telefon', c('Telefon'), tur: 'tel', gerekli: false, deger: eski['telefon'], enCok: 30), Alan('kisi', c('Yetkili kişi'), deger: eski['kisi']), Alan('eposta', c('E-posta'), tur: 'eposta', deger: eski['eposta']),
     ], gonder: (v) async { final r = await sunucu.gonder('/firmalar', v); yenileHepsi(); Future.delayed(const Duration(milliseconds: 260), () => linkGoster(r['adres'])); });
-void firmaDuzenle(J f) => formAc(baslik: c('Firmayı düzenle'), alt: f['ad'], kisi: f['ad'], dugme: c('Kaydet'), alanlar: [
+void firmaDuzenle(J f) => formAc(baslik: c('Firmayı düzenle'), alt: f['ad'], kisi: Yuz(f['ad'], boy: 52, simge: 'firmalar'), dugme: c('Kaydet'), alanlar: [
       Alan('ad', c('Firma adı'), deger: f['ad']), Alan('ulke', c('Ülke'), tur: 'secim', secenek: ulkeSecenek(), deger: f['ulke']), Alan('sehir', c('Şehir'), deger: f['sehir']), Alan('telefon', c('Telefon'), tur: 'tel', gerekli: false, deger: f['telefon'], enCok: 30), Alan('kisi', c('Yetkili kişi'), deger: f['kisi']), Alan('eposta', c('E-posta'), tur: 'eposta', deger: f['eposta']),
     ], gonder: (v) async { await sunucu.gonder('/firmalar/${f['id']}', v); haber(c('Firma düzenlendi')); yenileHepsi(); });
 
@@ -59,7 +59,7 @@ void onayBagi(String yol) => Future.delayed(const Duration(milliseconds: 260), (
 // Adayı istenen otele gönderir. Otelin açık araması varsa o da seçilebilir.
 void oteleGonder(J y) => dene(() async {
       final (aramalar, yerler) = await (sunucu.al('/arama'), firmalar('otel')).wait;
-      await formAc(baslik: c('Otele gönder'), alt: y['ad'], kisi: y['ad'], dugme: c('Otele gönder'), alanlar: [
+      await formAc(baslik: c('Otele gönder'), alt: y['ad'], kisi: Yuz.k(y, boy: 52), dugme: c('Otele gönder'), alanlar: [
         Alan('yer', c('Otel'), tur: 'secim', secenek: {for (final e in yerler.entries) 'o${e.key}': e.value, for (final a in aramalar['liste']) if (a['acik'] == true) 'a${a['id']}': c('{o}, açık arama: {p}', {'o': a['otel'], 'p': a['pozisyon']})}),
         Alan('pozisyon', c('Pozisyon'), deger: y['pozisyon'], goster: (v) => !'${v['yer'] ?? ''}'.startsWith('a')), Alan('rapor', c('Otele notunuz'), tur: 'metin', gerekli: false),
         Alan('_', y['paylasim'] == true ? c('Bu aday genel izin verdi. Otel CV\'yi hemen görür.') : c('Bu aday her otel için onay istiyor. Önce adaya sorulur, onaylayınca otel CV\'yi görür.'), tur: 'not'),

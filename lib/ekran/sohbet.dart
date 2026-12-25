@@ -6,6 +6,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../arac.dart';
 import '../oturum.dart';
+import '../parca/kabartma.dart';
 import '../parca/alan.dart';
 import '../parca/dalga.dart';
 import '../parca/ikon.dart';
@@ -55,7 +56,7 @@ class _SohbetState extends State<Sohbet> {
     if (await dene(() => sunucu.gonder('/mesajlar/${widget.id}', {'metin': m}))) { _yaz.clear(); titre(); await _yeniler(); }
     if (mounted) setState(() => _gidiyor = false);
   }
-  Future<void> _planla() async { if (await gorusmePlanla(widget.id, widget.baslik)) await _yeniler(); }
+  Future<void> _planla() async { if (await gorusmePlanla(widget.id, widget.baslik, _s?['foto'])) await _yeniler(); }
   void _yanit(J m, bool kabul) => dene(() async { await sunucu.gonder('/mesajlar/${widget.id}/gorusme/${m['id']}', {'kabul': kabul}); await _hepsi(); });
 
   @override
@@ -83,7 +84,7 @@ class _SohbetState extends State<Sohbet> {
       ]))),
       Positioned(top: 0, left: 0, right: 0, height: cubuk, child: CustomPaint(painter: _Ust(), child: Padding(padding: EdgeInsets.fromLTRB(10, pay.top + 10, 16, 0), child: Align(alignment: Alignment.topCenter, child: Row(children: [
         Yuvarlak('geri', etiket: c('Geri'), zemin: Colors.transparent, boy: 44, basinca: () => Navigator.maybePop(context)),
-        Expanded(child: Dokun(basinca: _s == null || oturum.rol == 'personel' ? null : () => git(AdayEkrani(_s!['aday_id'], _s!)), child: Row(children: [Yuz(widget.baslik, boy: 46), const SizedBox(width: 12), Expanded(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [Text(widget.baslik, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(17, w7, Colors.white)), if (widget.alt.isNotEmpty) Text(widget.alt, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(13.5, FontWeight.w400, const Color(0xFFC9D3CB)))]))]))),
+        Expanded(child: Dokun(basinca: _s == null || oturum.rol == 'personel' ? null : () => git(AdayEkrani(_s!['aday_id'], _s!)), child: Row(children: [oturum.rol == 'personel' ? const Yuz('', biz: true, boy: 46) : Yuz(widget.baslik, foto: _s?['foto'], boy: 46), const SizedBox(width: 12), Expanded(child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [Text(widget.baslik, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(17, w7, Colors.white)), if (widget.alt.isNotEmpty) Text(widget.alt, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(13.5, FontWeight.w400, const Color(0xFFC9D3CB)))]))]))),
       ]))))),
     ])));
   }
@@ -117,7 +118,7 @@ class _Balon extends StatelessWidget {
         ConstrainedBox(constraints: BoxConstraints(maxWidth: min(MediaQuery.sizeOf(context).width * (g == null ? .74 : .78), 420)), child: g == null
             ? Container(padding: const EdgeInsets.symmetric(horizontal: 17, vertical: 12), decoration: BoxDecoration(color: benim ? yesil : Colors.white, borderRadius: kose), child: Text('${m['metin']}', style: tip(16, FontWeight.w400, benim ? Colors.white : yazi, 1.4)))
             : Container(padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, borderRadius: kose, boxShadow: golge), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Row(children: [Container(width: 46, height: 46, alignment: Alignment.center, decoration: const BoxDecoration(color: buz, shape: BoxShape.circle), child: const Ikon('takvim', boy: 22, renk: koyuYesil)), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(c('Görüntülü görüşme'), style: tip(16, w6)), Text('${uzunGun(g)}, ${saat(g)}', style: tip(14, FontWeight.w400, yaziAcik))]))]),
+                Row(children: [Container(width: 46, height: 46, alignment: Alignment.center, decoration: const Kabartma.nane(), child: const Ikon('takvim', boy: 22, renk: koyuYesil)), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(c('Görüntülü görüşme'), style: tip(16, w6)), Text('${uzunGun(g)}, ${saat(g)}', style: tip(14, FontWeight.w400, yaziAcik))]))]),
                 const SizedBox(height: 14),
                 if (y != null) Container(height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: y == 'kabul' ? buz : pembe, borderRadius: BorderRadius.circular(22)), child: Row(mainAxisSize: MainAxisSize.min, children: [Ikon(y == 'kabul' ? 'tik' : 'kapat', boy: 17, renk: y == 'kabul' ? koyuYesil : kirmizi), const SizedBox(width: 9), Text(y == 'kabul' ? c('Kabul edildi') : c('Başka saat istendi'), style: tip(14.5, w6, y == 'kabul' ? koyuYesil : kirmizi))]))
                 else if (benim) Container(height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: sari, borderRadius: BorderRadius.circular(22)), child: Text(c('Yanıt bekleniyor'), style: tip(14.5, w6, sariKoyu)))
@@ -130,9 +131,10 @@ class _Balon extends StatelessWidget {
 }
 
 // Gün ve saat seçtiren pencere
-Future<bool> gorusmePlanla(int sohbet, String kisi) async => await pencere<bool>((b) => _Plan(sohbet, kisi)) ?? false;
+Future<bool> gorusmePlanla(int sohbet, String kisi, [String? foto]) async => await pencere<bool>((b) => _Plan(sohbet, kisi, foto)) ?? false;
 class _Plan extends StatefulWidget {
-  const _Plan(this.sohbet, this.kisi);
+  const _Plan(this.sohbet, this.kisi, this.foto);
+  final String? foto;
   final int sohbet;
   final String kisi;
   @override
@@ -153,7 +155,7 @@ class _PlanState extends State<_Plan> {
   Widget build(BuildContext context) {
     final gunler = _gunler, w = (MediaQuery.sizeOf(context).width - 2 * kenar - 48) / 5;
     return SingleChildScrollView(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(context).bottom + 18), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      PencereBasi(c('Görüşme planla'), alt: widget.kisi, kisi: widget.kisi),
+      PencereBasi(c('Görüşme planla'), alt: widget.kisi, kisi: Yuz(widget.kisi, foto: widget.foto, boy: 52)),
       Padding(padding: const EdgeInsets.fromLTRB(kenar, 4, kenar, 12), child: Text('${ayYalinAd[dil]![_gun.month - 1]} ${_gun.year}', style: tip(16, w6))),
       SizedBox(height: 84, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: kenar), children: [for (final g in gunler) Padding(padding: const EdgeInsets.only(right: 12), child: Dokun(secili: g == _gun, etiket: uzunGun(g), basinca: () { titre(); setState(() => _gun = g); }, child: AnimatedContainer(
         duration: const Duration(milliseconds: 220), width: w, decoration: BoxDecoration(color: g == _gun ? yesil : Colors.white, borderRadius: BorderRadius.circular(24)),

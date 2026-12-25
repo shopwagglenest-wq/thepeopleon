@@ -5,9 +5,13 @@ import 'package:flutter/material.dart';
 import '../arac.dart';
 import '../sunucu.dart';
 import '../tema.dart';
+import 'butun.dart';
 import 'damla.dart';
 import 'ikon.dart';
+import 'hareket.dart';
 import 'kabartma.dart';
+export 'hareket.dart';
+export 'yuz.dart';
 
 final gezgin = GlobalKey<NavigatorState>();
 
@@ -66,23 +70,37 @@ class DugmeState extends State<Dugme> {
     }
   }
   @override
-  Widget build(BuildContext context) => LayoutBuilder(builder: (context, k) => Dokun(
-        basinca: _suruyor || widget.is_ == null ? null : calis, etiket: widget.yazisi,
-        child: Center(heightFactor: 1, child: AnimatedContainer(
-          duration: const Duration(milliseconds: 380), curve: egri, height: widget.boy, width: _suruyor ? 92 : k.maxWidth, alignment: Alignment.center,
-          decoration: Kabartma.renk(widget.is_ == null ? Color.lerp(widget.renk, soluk, .55)! : widget.renk),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 180),
-            child: _suruyor ? Damla(renk: widget.yaziRengi)
-                : Stack(alignment: Alignment.center, children: [
-                  if (widget.ok) Align(alignment: Alignment.centerRight, child: Container(width: widget.boy - 14, height: widget.boy - 14, margin: const EdgeInsets.only(right: 7), alignment: Alignment.center, decoration: const Kabartma(ust: Color(0x40FFFFFF), alt: Color(0x2BFFFFFF), isik: Color(0x59FFFFFF), kalin: 1, golge: null), child: Ikon('ok', boy: 18, renk: widget.yaziRengi))),
-                  Padding(padding: EdgeInsets.symmetric(horizontal: widget.ok ? widget.boy : 14), child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (widget.simge != null) ...[Ikon(widget.simge!, renk: widget.yaziRengi, boy: 22), const SizedBox(width: 10)],
-                    Text(widget.yazisi, maxLines: 1, style: tip(16.5, w7, widget.yaziRengi)),
-                  ]))),
-                ]),
-          ),
-        )),
+  Widget build(BuildContext context) => LayoutBuilder(builder: (context, k) {
+        // Yeşil düğmede simge sağdaki cam yuvarlakta durur, dar düğmede yer kalmadığı için gösterilmez
+        final sag = widget.ok || (k.maxWidth >= 225 && (widget.simge != null || widget.renk == yesil)), d = widget.boy - 14, dar = k.maxWidth < 300;
+        final acikZemin = widget.renk.computeLuminance() > .4;
+        return Dokun(
+          basinca: _suruyor || widget.is_ == null ? null : calis, etiket: widget.yazisi,
+          child: Center(heightFactor: 1, child: AnimatedContainer(
+            duration: const Duration(milliseconds: 380), curve: egri, height: widget.boy, width: _suruyor ? 92 : k.maxWidth, alignment: Alignment.center,
+            decoration: Kabartma.renk(widget.is_ == null ? Color.lerp(widget.renk, soluk, .55)! : widget.renk),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 180),
+              child: _suruyor ? Damla(renk: widget.yaziRengi)
+                  : Stack(alignment: Alignment.center, children: [
+                    if (sag) Align(alignment: Alignment.centerRight, child: Container(width: d, height: d, margin: const EdgeInsets.only(right: 7), alignment: Alignment.center, decoration: acikZemin ? const Kabartma.nane() : const Kabartma(ust: Color(0x4DFFFFFF), alt: Color(0x2BFFFFFF), isik: Color(0x80FFFFFF), kenar: Color(0x40FFFFFF), kalin: 1.3, golge: null), child: Ikon(widget.simge ?? 'ok', boy: widget.simge == null ? 18 : d * .52, renk: acikZemin ? koyuYesil : widget.yaziRengi))),
+                    Padding(padding: sag ? EdgeInsets.only(left: dar ? 18 : widget.boy, right: dar ? d + 14 : widget.boy) : const EdgeInsets.symmetric(horizontal: 14), child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.yazisi, maxLines: 1, style: tip(16.5, w7, widget.yaziRengi)))),
+                  ]),
+            ),
+          )),
+        );
+      });
+}
+
+// Aç kapa düğmesi
+class Salter extends StatelessWidget {
+  const Salter(this.acik_, {super.key});
+  final bool acik_;
+  @override
+  Widget build(BuildContext context) => Semantics(toggled: acik_, child: AnimatedContainer(
+        duration: const Duration(milliseconds: 260), curve: egri, width: 52, height: 32, padding: const EdgeInsets.all(3), alignment: acik_ ? Alignment.centerRight : Alignment.centerLeft,
+        decoration: BoxDecoration(color: acik_ ? yesil : const Color(0xFFD5DDD3), borderRadius: BorderRadius.circular(16)),
+        child: Container(width: 26, height: 26, decoration: const Kabartma.beyaz(golge: BoxShadow(color: Color(0x33141B17), blurRadius: 4, offset: Offset(0, 2)))),
       ));
 }
 
@@ -98,7 +116,7 @@ class Yuvarlak extends StatelessWidget {
   Widget build(BuildContext context) => Dokun(
         basinca: basinca, etiket: sayi > 0 ? '$etiket, $sayi' : etiket, kucul: .9,
         child: Stack(clipBehavior: Clip.none, children: [
-          Container(width: boy, height: boy, alignment: Alignment.center, decoration: zemin.a == 0 ? null : zemin == gece || zemin == geceAcik ? const Kabartma.koyu() : zemin == soluk || zemin == buz ? const Kabartma.simge() : zemin == Colors.white ? const Kabartma.beyaz() : Kabartma.renk(zemin), child: Ikon(simge, renk: zemin == soluk || zemin == buz ? yazi : renk, boy: boy * .46, dolu: dolu, cift: zemin == soluk || zemin == buz)),
+          Container(width: boy, height: boy, alignment: Alignment.center, decoration: zemin.a == 0 ? null : zemin == gece || zemin == geceAcik ? const Kabartma.koyu() : zemin == soluk || zemin == buz ? const Kabartma.simge() : zemin == Colors.white ? const Kabartma.beyaz() : Kabartma.renk(zemin), child: Ikon(simge, renk: zemin == soluk || zemin == buz ? yazi : renk, boy: boy * .48, dolu: dolu, cift: zemin == soluk || zemin == buz)),
           if (sayi > 0) Positioned(right: -2, top: -2, child: Sayi(sayi)),
         ]),
       );
@@ -113,19 +131,6 @@ class Sayi extends StatelessWidget {
         decoration: BoxDecoration(color: const Color(0xFFD9422E), borderRadius: BorderRadius.circular(10)),
         child: Text(n > 99 ? '99+' : '$n', textScaler: TextScaler.noScaling, style: tip(11, w7, Colors.white, 1)),
       );
-}
-
-class Yuz extends StatelessWidget {
-  const Yuz(this.ad, {super.key, this.boy = 50, this.halka = false});
-  final String ad;
-  final double boy;
-  final bool halka;
-  @override
-  Widget build(BuildContext context) => ExcludeSemantics(child: Container(
-        width: boy, height: boy, alignment: Alignment.center,
-        decoration: BoxDecoration(color: soluk, shape: BoxShape.circle, border: halka ? Border.all(color: orta, width: 2) : null),
-        child: Text(bas(ad), textScaler: TextScaler.noScaling, style: tip(boy * .34, w7, koyuYesil, 1).copyWith(letterSpacing: -.3)),
-      ));
 }
 
 // Uzun kelime ortasından bölünmez, sığacak kadar küçülür
@@ -145,17 +150,25 @@ class Kelimeli extends StatelessWidget {
 }
 
 class Etiket extends StatelessWidget {
-  const Etiket(this.metin, {super.key, this.tur = ''});
+  const Etiket(this.metin, {super.key, this.tur = '', this.enAz = 0});
+  final double enAz; // listede alt alta gelen etiketler aynı genişlikte durur
   final String metin, tur; // tur: '', sari, kotu, bej
   @override
   Widget build(BuildContext context) {
-    final (z, r) = switch (tur) { 'sari' => (sari, sariKoyu), 'kotu' => (pembe, kirmizi), 'bej' => (bej, yazi), _ => (const Color(0xB3FFFFFF), koyuYesil) };
-    return Container(padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5), decoration: BoxDecoration(color: z, borderRadius: BorderRadius.circular(20)), child: Text(metin, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(12.5, w6, r, 1.25)));
+    final (ust, alt, r) = switch (tur) { 'sari' => (const Color(0xFFFFF7E2), const Color(0xFFF7DFA6), sariKoyu), 'kotu' => (const Color(0xFFFCEFEC), const Color(0xFFF3CFC8), kirmizi), 'bej' => (const Color(0xFFFAF6EB), const Color(0xFFE6DCC3), yazi), _ => (const Color(0xFFFDFEFC), const Color(0xFFDCEADE), koyuYesil) };
+    // Durum değişince renk kayar, yeni yazı alttan gelir
+    return AnimatedSize(duration: const Duration(milliseconds: 280), curve: egri, alignment: Alignment.centerRight, child: AnimatedContainer(
+      duration: const Duration(milliseconds: 280), curve: egri, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), constraints: BoxConstraints(minWidth: enAz),
+      decoration: Kabartma(ust: ust, alt: alt, isik: Colors.white, kenar: const Color(0xB3FFFFFF), r: 20, kalin: 1.2, golge: const BoxShadow(color: Color(0x1A2B3A30), blurRadius: 6, offset: Offset(0, 2))),
+      child: AnimatedSwitcher(duration: const Duration(milliseconds: 280), switchInCurve: egri, layoutBuilder: (w, _) => w ?? const SizedBox(), transitionBuilder: (w, a) => FadeTransition(opacity: a, child: SlideTransition(position: Tween(begin: const Offset(0, .6), end: Offset.zero).animate(a), child: w)),
+          child: Text(metin, key: ValueKey(metin), maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: tip(12.5, w6, r, 1.25))),
+    ));
   }
 }
 
 class Satir extends StatelessWidget {
-  const Satir({super.key, required this.bas, required this.baslik, this.alt, this.sag, this.basinca, this.kalin = false, this.altSatir = 1});
+  const Satir({super.key, required this.bas, required this.baslik, this.alt, this.sag, this.basinca, this.kalin = false, this.altSatir = 1, this.yan = kenar});
+  final double yan;
   final Widget bas;
   final String baslik;
   final String? alt;
@@ -167,18 +180,18 @@ class Satir extends StatelessWidget {
   Widget build(BuildContext context) {
     // Dar telefonda etiket adın yanında değil altında durur, ad kesilmez
     final altta = sag is Etiket && MediaQuery.sizeOf(context).width < 370;
-    return Dokun(
+    return Butun(child: Dokun(
         basinca: basinca, kucul: .985,
-        child: Padding(padding: const EdgeInsets.symmetric(horizontal: kenar, vertical: 10), child: Row(children: [
+        child: Padding(padding: EdgeInsets.symmetric(horizontal: yan, vertical: 10), child: Row(children: [
           bas, const SizedBox(width: 14),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(baslik, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(16.5, w6)),
+            Text(baslik, maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(16.5, w6)),
             if (alt != null && alt!.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 2), child: Text(alt!, maxLines: altSatir, overflow: TextOverflow.ellipsis, style: tip(14, kalin ? w6 : FontWeight.w400, kalin ? yazi : yaziAcik))),
             if (altta) Padding(padding: const EdgeInsets.only(top: 6), child: sag),
           ])),
           if (sag != null && !altta) ...[const SizedBox(width: 10), ConstrainedBox(constraints: const BoxConstraints(maxWidth: 132), child: sag!)],
         ])),
-      );
+      ));
   }
 }
 
@@ -188,13 +201,13 @@ class Bolum extends StatelessWidget {
   final String? sag;
   final VoidCallback? basinca;
   @override
-  Widget build(BuildContext context) => Padding(
+  Widget build(BuildContext context) => Butun(pay: 66, child: Padding(
         padding: const EdgeInsets.fromLTRB(kenar, 24, kenar, 8),
         child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           Expanded(child: Semantics(header: true, child: Text(ad, style: tip(20, w7)))),
           if (sag != null) Dokun(basinca: basinca, child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(sag!, style: tip(14.5, w6, yesil)))),
         ]),
-      );
+      ));
 }
 
 class Kart extends StatelessWidget {
@@ -203,10 +216,15 @@ class Kart extends StatelessWidget {
   final EdgeInsets ic, dis;
   final VoidCallback? basinca;
   @override
-  Widget build(BuildContext context) {
-    final k = Container(width: double.infinity, padding: ic, decoration: const Kabartma.beyaz(r: 28), child: child);
-    return Padding(padding: dis, child: basinca == null ? k : Dokun(basinca: basinca, kucul: .985, child: k));
-  }
+  Widget build(BuildContext context) => Butun(child: Padding(padding: dis, child: YuksekKart(ic: ic, basinca: basinca, child: child)));
+}
+
+// Birkaç satırı tek kartta toplar
+class SatirKarti extends StatelessWidget {
+  const SatirKarti(this.satirlar, {super.key});
+  final List<Widget> satirlar;
+  @override
+  Widget build(BuildContext context) => Butun(child: Container(margin: const EdgeInsets.fromLTRB(kenar, 0, kenar, 8), padding: const EdgeInsets.symmetric(vertical: 8), decoration: Kabartma.kart(), child: Column(children: satirlar)));
 }
 
 class Bos extends StatelessWidget {
@@ -214,7 +232,7 @@ class Bos extends StatelessWidget {
   final String metin, simge;
   @override
   Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: 44, vertical: 44), child: Column(children: [
-        Container(width: 72, height: 72, alignment: Alignment.center, decoration: const BoxDecoration(color: buz, shape: BoxShape.circle), child: Ikon(simge, renk: yesil, boy: 32)),
+        Container(width: 72, height: 72, alignment: Alignment.center, decoration: const Kabartma.nane(), child: Ikon(simge, renk: yesil, boy: 32)),
         const SizedBox(height: 16), Text(metin, textAlign: TextAlign.center, style: tip(15.5, FontWeight.w400, yaziAcik)),
       ]));
 }
@@ -238,19 +256,33 @@ class Bolmeli extends StatelessWidget {
   }
 }
 
-class Haplar extends StatelessWidget {
+class Haplar extends StatefulWidget {
   const Haplar({super.key, required this.secenek, required this.secili, required this.sec});
   final Map<String, String> secenek;
   final String secili;
   final ValueChanged<String> sec;
   @override
-  Widget build(BuildContext context) => SizedBox(height: 42, child: ListView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.symmetric(horizontal: kenar), children: [
-        for (final e in secenek.entries) Padding(padding: const EdgeInsets.only(right: 8), child: Dokun(basinca: () { titre(); sec(e.key); }, secili: e.key == secili, child: AnimatedContainer(
+  State<Haplar> createState() => _HaplarState();
+}
+
+class _HaplarState extends State<Haplar> {
+  final _yer = <String, GlobalKey>{};
+  @override
+  void initState() { super.initState(); _ortala(Duration.zero); }
+  @override
+  void didUpdateWidget(Haplar o) { super.didUpdateWidget(o); if (o.secili != widget.secili) _ortala(const Duration(milliseconds: 320)); }
+  void _ortala(Duration s) => WidgetsBinding.instance.addPostFrameCallback((_) { final b = _yer[widget.secili]?.currentContext; if (b != null) Scrollable.of(b).position.ensureVisible(b.findRenderObject()!, alignment: .5, duration: s, curve: egri); });
+  @override
+  // Kenara gelen düğme kesilmez, yumuşakça kaybolur. Seçilen düğme ortaya kayar.
+  Widget build(BuildContext context) => ShaderMask(
+      blendMode: BlendMode.dstIn, shaderCallback: (r) => LinearGradient(colors: const [Color(0x00000000), Colors.black, Colors.black, Color(0x00000000)], stops: [0, kenar / r.width, 1 - 44 / r.width, 1]).createShader(r),
+      child: SizedBox(height: 42, child: SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.only(left: kenar, right: 40), child: Row(children: [
+        for (final e in widget.secenek.entries) Padding(key: _yer[e.key] ??= GlobalKey(), padding: const EdgeInsets.only(right: 8), child: Dokun(basinca: () { titre(); widget.sec(e.key); }, secili: e.key == widget.secili, child: AnimatedContainer(
           duration: const Duration(milliseconds: 220), padding: const EdgeInsets.symmetric(horizontal: 17), alignment: Alignment.center,
-          decoration: e.key == secili ? Kabartma.renk(yesil, golgeli: false) : const Kabartma.beyaz(golge: null),
-          child: Text(e.value, style: tip(14, w6, e.key == secili ? Colors.white : yazi)),
+          decoration: e.key == widget.secili ? Kabartma.renk(yesil, golgeli: false) : const Kabartma.beyaz(golge: null),
+          child: Text(e.value, style: tip(14, w6, e.key == widget.secili ? Colors.white : yazi)),
         ))),
-      ]));
+      ]))));
 }
 
 // Ekranın üstünden inen kısa bilgi yazısı
@@ -295,7 +327,7 @@ class _HaberState extends State<_Haber> with SingleTickerProviderStateMixin {
             child: Semantics(liveRegion: true, child: Center(child: Container(
               padding: const EdgeInsets.fromLTRB(10, 10, 20, 10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), boxShadow: golgeKoyu),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Container(width: 34, height: 34, alignment: Alignment.center, decoration: BoxDecoration(color: widget.kotu ? pembe : soluk, shape: BoxShape.circle), child: Ikon(widget.simge ?? (widget.kotu ? 'kapat' : 'tik'), boy: 17, renk: widget.kotu ? kirmizi : koyuYesil)),
+                Container(width: 34, height: 34, alignment: Alignment.center, decoration: widget.kotu ? const Kabartma.pembe() : const Kabartma.nane(), child: widget.simge == null && !widget.kotu ? const TikCiz(boy: 19, bekle: .3) : Ikon(widget.simge ?? 'kapat', boy: 17, renk: widget.kotu ? kirmizi : koyuYesil)),
                 const SizedBox(width: 12), Flexible(child: DefaultTextStyle(style: tip(14.5, w6), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [Text(widget.metin), if (widget.alt != null) Text(widget.alt!, maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(13.5, FontWeight.w400, yaziAcik))]))),
               ]),
             ))),

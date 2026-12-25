@@ -14,6 +14,9 @@ class Oturum extends ChangeNotifier {
   int bildirim = 0, mesaj = 0;
   J? yeni; // en son gelen okunmamış bildirim
   int? _gorulen;
+  bool kilit = false, kilitli = false; // kilit: yüz tanıma açık, kilitli: şu an soruluyor
+  bool _sorulacak = false;
+  DateTime? _cikti;
   Timer? _sayac;
 
   String get rol => ben?['rol'] ?? '';
@@ -35,6 +38,7 @@ class Oturum extends ChangeNotifier {
     if (k != null) kisi = jsonDecode(k);
     sunucu.anahtar = await _oku('anahtar');
     if (sunucu.anahtar == null) return;
+    _sorulacak = kilit = await _oku('kilit') == '1';
     // İnternet yoksa kayıtlı kişiyle açılır, ekranlar bağlanınca dolar.
     try { await kimim(); } on Hata catch (e) { final b = await _oku('ben'); if (e.kod == 0 && b != null) ben = jsonDecode(b); }
   }
@@ -46,7 +50,7 @@ class Oturum extends ChangeNotifier {
   }
 
   // Ekranlar girişten sonra açılır, sayaç da o zaman başlar.
-  void acildi() { notifyListeners(); say(); _sayac ??= Timer.periodic(const Duration(seconds: 15), (_) => say()); }
+  void acildi() { kilitli = _sorulacak && ben != null; _sorulacak = false; notifyListeners(); say(); _sayac ??= Timer.periodic(const Duration(seconds: 15), (_) => say()); }
 
   Future<void> say() async {
     if (ben == null || ben!['kurulum'] == true || WidgetsBinding.instance.lifecycleState == AppLifecycleState.paused) return;
@@ -59,6 +63,17 @@ class Oturum extends ChangeNotifier {
     } catch (_) { /* sonraki turda yeniden denenir */ }
   }
 
+  Future<void> kilitSec(bool v) async { kilit = v; await _yaz('kilit', v ? '1' : null); notifyListeners(); }
+  void kilidiAc() { kilitli = false; _cikti = null; notifyListeners(); }
+  // Uygulamadan bir dakikadan uzun çıkılırsa dönüşte yeniden sorulur
+  void gorunum(AppLifecycleState d) {
+    if (d == AppLifecycleState.paused) { _cikti ??= DateTime.now(); return; }
+    if (d != AppLifecycleState.resumed || _cikti == null) return;
+    final uzun = DateTime.now().difference(_cikti!).inSeconds >= 60;
+    _cikti = null;
+    if (kilit && uzun && ben != null && !kilitli) { kilitli = true; notifyListeners(); }
+  }
+  void fotoDegisti(String? f) { ben?['foto'] = f; _yaz('ben', jsonEncode(ben)); notifyListeners(); }
   Future<void> dilSec(String k) async { dil = k; await _yaz('dil', k); notifyListeners(); }
   Future<void> unut() async { kisi = null; await _yaz('kisi', null); }
   Future<void> cik() async { try { await sunucu.gonder('/cikis'); } catch (_) { /* oturum yine de kapanır */ } _kapat(); }
@@ -66,7 +81,8 @@ class Oturum extends ChangeNotifier {
     if (ben == null && sunucu.anahtar == null) return;
     ben = null; sunucu.anahtar = null; bildirim = mesaj = 0; yeni = null; _gorulen = null;
     _sayac?.cancel(); _sayac = null;
-    _yaz('anahtar', null); _yaz('ben', null);
+    kilit = kilitli = _sorulacak = false;
+    _yaz('anahtar', null); _yaz('ben', null); _yaz('kilit', null);
     notifyListeners();
   }
 }

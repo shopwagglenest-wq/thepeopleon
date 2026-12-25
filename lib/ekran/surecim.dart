@@ -25,7 +25,6 @@ const _soz = {
   'bakanlik': 'Çalışma izniniz değerlendiriliyor.', 'izin': 'Çalışma izniniz onaylandı. Uçuşunuz planlanıyor.', 'ret': 'Çalışma izni başvurunuz reddedildi.', 'ucus': 'Uçuşunuz hazır. Türkiye sizi bekliyor.', 'cikti': 'Süreciniz sonlandırıldı.',
 };
 // Yolda dar yer olduğundan adımların kısa adı
-const _kisa = {'basvuru': 'Başvuru', 'mulakat': 'Mülakat', 'otel': 'Otel Onayı', 'evrak': 'Evrak', 'vize': 'Vize', 'bakanlik': 'Bakanlık', 'izin': 'İzin', 'ret': 'Ret', 'ucus': 'Uçuş', 'cikti': 'Ayrıldı'};
 
 String belgeSimge(J b) => const {'pasaport': 'pasaport', 'kimlik': 'pasaport', 'diploma': 'diploma', 'adli': 'adli', 'saglik': 'saglik', 'ek_sertifika': 'muhur', 'ek_dil': 'dil'}[b['tur']] ?? 'dosya';
 Future<dynamic> _al() => sunucu.al('/adaylar/${oturum.ben!['aday_id']}');
@@ -45,7 +44,7 @@ Future<void> _yolla(J b, Dosya d) => dene(() async { await sunucu.yukle('/adayla
 class Surecim extends StatelessWidget {
   const Surecim({super.key});
   @override
-  Widget build(BuildContext context) => Veriyle(anahtar: 'surecim', baslik: c('Sürecim'), getir: () async => await Future.wait([_al(), sunucu.al('/mesajlar')]), ciz: (context, v, yenile) {
+  Widget build(BuildContext context) => Veriyle(anahtar: 'surecim', alt: '\u00a0', sol: benim(), sag: zil(), dipte: dipPayi, getir: () async => await Future.wait([_al(), sunucu.al('/mesajlar')]), ciz: (context, v, yenile) {
         final d = v[0] as J, a = d['aday'] as J, bekler = _beklenen(d), sohbet = (v[1]['liste'] as List).cast<J>().firstOrNull, kanallar = d['kanallar'] as List, l = adimlar(a), yer = l.lastIndexWhere((s) => s.$3 == 'simdi');
         return Sayfa(
           baslik: a['isbasi'] != null ? c('İşe\n[[başladınız]]') : c(_baslik[a['asama']]!), alt: a['isbasi'] != null ? c('Süreciniz tamamlandı.') : a['asama'] == 'cikti' || a['asama'] == 'ret' ? c(_soz[a['asama']]!) : c('{n}. adımdasınız, toplam {m} adım var.', {'n': yer + 1, 'm': l.length}),
@@ -57,7 +56,7 @@ class Surecim extends StatelessWidget {
             if (sohbet != null) kutu(Satir(bas: const Simge('mesajlar'), baslik: '${sohbet['metin']}', alt: '${zaman(sohbet['tarih'])}, ${karsi(sohbet)}', kalin: sohbet['yeni'] == true, basinca: () => git(Sohbet(sohbet['id'], baslik: karsi(sohbet), alt: ''))))
             else if (kanallar.isNotEmpty) kutu(Satir(bas: const Simge('mesajlar'), baslik: c('Sorunuz mu var?'), alt: karsi({...a, 'kanal': 'personel'}), basinca: () => dene(() => mesajYaz(a, kanallar)))),
             kutu(Bolum(c('Bilgiler'))),
-            kutu(Bilgiler([(c('Otel'), a['otel']), (c('Pozisyon'), c(a['pozisyon'])), (c('Acenta'), a['acenta']), (c('Referans kodu'), a['ref_kodu']), (c('İşe başlama tarihi'), gun(a['isbasi']))], yuksek: true)),
+            kutu(Bilgiler([(c('Otel'), a['otel']), (c('Pozisyon'), c(a['pozisyon'])), (c('Acenta'), a['acenta']), (c('Referans kodu'), a['ref_kodu']), (c('İşe başlama tarihi'), gun(a['isbasi']))])),
           ],
         );
       });
@@ -104,7 +103,7 @@ class _YesilKart extends StatelessWidget {
         child: YuksekKart(renk: yesil, ic: const EdgeInsets.all(19), basinca: basinca, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Text(ust, style: tip(14.5, w6, soluk)), const SizedBox(height: 11),
           Row(children: [
-            Container(width: 53, height: 53, alignment: Alignment.center, decoration: const BoxDecoration(color: kum, shape: BoxShape.circle), child: Ikon(simge, boy: 28, cift: true)), const SizedBox(width: 14),
+            Container(width: 53, height: 53, alignment: Alignment.center, decoration: const Kabartma.simge(), child: Ikon(simge, boy: 28, cift: true)), const SizedBox(width: 14),
             Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Kelimeli(baslik, stil: tip(18, w7, Colors.white, 1.25)), const SizedBox(height: 2), Text(alt, style: tip(14.5, FontWeight.w400, const Color(0xFFE3EAE4)))])),
           ]),
           if (child != null) ...[const SizedBox(height: 17), child!],
@@ -141,13 +140,14 @@ class _YolState extends State<SurecYolu> with SingleTickerProviderStateMixin {
         for (final (i, (kod, _, hal)) in l.indexed) () {
           final kotu = ['ret', 'cikti'].contains(kod), simdi = hal == 'simdi', boy = simdi ? 60.0 : hal == 'bitti' ? 37.0 : 41.0, t = hal.isEmpty ? 1.0 : Curves.easeOutBack.transform(((yol - i) * 1.6).clamp(0.0, 1.0));
           return Positioned(left: nokta[i].dx - 50, top: nokta[i].dy - boy / 2, width: 100, child: Column(children: [
-            Transform.scale(scale: t, child: Container(
+            Transform.scale(scale: t, child: Nabiz(acik: simdi && !kotu, renk: altin, yay: 14, child: Container(
               width: boy, height: boy, alignment: Alignment.center,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: hal == 'bitti' ? yesil : Colors.white, border: Border.all(color: simdi ? (kotu ? kirmizi : altin) : hal == 'bitti' ? kum : Colors.white, width: simdi ? 4 : 2.5), boxShadow: simdi ? golge : const [BoxShadow(color: Color(0x12212A25), blurRadius: 8, offset: Offset(0, 3))]),
+              decoration: hal == 'bitti' ? Kabartma.renk(yesil, golgeli: false) : Kabartma(ust: Colors.white, alt: const Color(0xFFE6EFE6), isik: simdi ? (kotu ? kirmizi : altin) : Colors.white, kenar: simdi ? (kotu ? kirmizi : altin) : Colors.white, kalin: simdi ? 4 : 2, golge: simdi ? golge.first : const BoxShadow(color: Color(0x12212A25), blurRadius: 8, offset: Offset(0, 3))),
+              foregroundDecoration: hal == 'bitti' ? BoxDecoration(shape: BoxShape.circle, border: Border.all(color: kum, width: 2.5)) : null,
               child: hal == 'bitti' ? const Ikon('tik', boy: 16, renk: Colors.white) : Ikon(asamaIkon[kod]!, boy: simdi ? 28 : 19, renk: simdi ? (kotu ? kirmizi : yazi) : const Color(0xFF7D877F), cift: simdi && !kotu),
-            )),
+            ))),
             const SizedBox(height: 7),
-            Text(c(_kisa[kod]!), maxLines: 1, overflow: TextOverflow.visible, softWrap: false, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1), style: tip(13, simdi ? w7 : w6, hal.isEmpty ? const Color(0xFF66716A) : yazi)),
+            Text(c(asamaKisa[kod]!), maxLines: 1, overflow: TextOverflow.visible, softWrap: false, textScaler: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1), style: tip(13, simdi ? w7 : w6, hal.isEmpty ? const Color(0xFF66716A) : yazi)),
           ]));
         }(),
       ]);
@@ -181,12 +181,12 @@ class Belgelerim extends StatelessWidget {
   const Belgelerim({super.key});
   // 3'ü tamam: sayının okunuşuna göre ek
   static String _ekli(int n) => dil != 'tr' ? '$n' : '$n\'${n % 10 == 0 ? const {0: 'ı', 10: 'u', 20: 'si', 30: 'u'}[n] ?? 'ı' : const ['', 'i', 'si', 'ü', 'ü', 'i', 'sı', 'si', 'i', 'u'][n % 10]}';
-  static Widget _tik([double boy = 21]) => Container(width: boy, height: boy, alignment: Alignment.center, decoration: const BoxDecoration(color: yesil, shape: BoxShape.circle), child: Ikon('tik', boy: boy * .58, renk: Colors.white));
+  static Widget _tik([double boy = 25]) => Container(width: boy, height: boy, alignment: Alignment.center, decoration: const Kabartma.nane(), child: Ikon('tik', boy: boy * .6, renk: gece));
   static void _ac(J b) => belgeAc('/belge/${b['id']}/dosya');
   static void _menu(J b) => menuAc(belgeAdi(b), [('goz', c('Aç'), () => _ac(b), false), ('kamera', c('Tekrar çek'), () => belgeCek(b), false)]);
 
   @override
-  Widget build(BuildContext context) => Veriyle(anahtar: 'belgelerim', baslik: c('Belgeler'), getir: _al, ciz: (context, d, yenile) {
+  Widget build(BuildContext context) => Veriyle(anahtar: 'belgelerim', alt: '\u00a0', sol: benim(), sag: zil(), dipte: dipPayi, getir: _al, ciz: (context, d, yenile) {
         final l = (d['belgeler'] as List).cast<J>(), ekler = ((d['ekler'] ?? []) as List).cast<J>(), kapali = _bitti(d['aday']), pay = MediaQuery.paddingOf(context).bottom;
         List<J> hal(String? h) => l.where((b) => b['durum'] == h).toList();
         final tamam = hal('onay'), bakilan = hal('bekliyor'), ret = hal('ret'), yok = hal(null), bekler = ret.length + yok.length, bitti = l.isNotEmpty && tamam.length == l.length;
@@ -198,14 +198,14 @@ class Belgelerim extends StatelessWidget {
             icerik: [
               if (l.isEmpty) kutu(Bos(c('Sizden belge istendiğinde burada görürsünüz.'), simge: 'belgeler')),
               if (bitti) kutu(Container(
-                margin: const EdgeInsets.fromLTRB(kenar, 0, kenar, 14), padding: const EdgeInsets.all(14), decoration: Kabartma.renk(yesil, r: 26),
-                child: Row(children: [Container(width: 44, height: 44, alignment: Alignment.center, decoration: const BoxDecoration(color: Color(0x38FFFFFF), shape: BoxShape.circle), child: const Ikon('tik', boy: 23, renk: Colors.white)), const SizedBox(width: 14),
+                margin: const EdgeInsets.fromLTRB(kenar, 0, kenar, 14), padding: const EdgeInsets.all(14), decoration: Kabartma.kart(renk: yesil, r: 26),
+                child: Row(children: [Container(width: 44, height: 44, alignment: Alignment.center, decoration: const Kabartma(ust: Color(0x59FFFFFF), alt: Color(0x24FFFFFF), isik: Color(0x73FFFFFF), golge: null, kalin: 1), child: const Ikon('tik', boy: 23, renk: Colors.white)), const SizedBox(width: 14),
                   Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(c('Belgeleriniz hazır'), style: tip(16.5, w7, Colors.white)), Text(c('Şu an yapmanız gereken bir şey yok'), style: tip(14, FontWeight.w400, const Color(0xFFE3EAE4)))]))]),
               )),
               for (final b in ret) kutu(Container(
-                margin: const EdgeInsets.fromLTRB(kenar, 0, kenar, 12), padding: const EdgeInsets.all(17), decoration: const Kabartma(ust: Colors.white, alt: Color(0xFFF8FAF6), isik: altin, kenar: altin, r: 28, kalin: 1.8),
+                margin: const EdgeInsets.fromLTRB(kenar, 0, kenar, 12), padding: const EdgeInsets.all(17), decoration: Kabartma.kart(cerceve: altin),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Row(children: [Container(width: 46, height: 46, alignment: Alignment.center, decoration: const BoxDecoration(color: sari, shape: BoxShape.circle), child: Ikon(belgeSimge(b), boy: 24, cift: true)), const SizedBox(width: 13),
+                  Row(children: [Container(width: 46, height: 46, alignment: Alignment.center, decoration: const Kabartma.uyari(), child: Ikon(belgeSimge(b), boy: 24, cift: true)), const SizedBox(width: 13),
                     Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Kelimeli(belgeAdi(b), stil: tip(16.5, w7)), Text('${b['neden'] ?? c('Reddedildi')}', style: tip(14, w5, sariKoyu))]))]),
                   if (!kapali) ...[const SizedBox(height: 14), Dugme(c('Tekrar çek'), simge: 'kamera', boy: 46, is_: () { belgeCek(b); })],
                 ]),
@@ -227,7 +227,7 @@ class Belgelerim extends StatelessWidget {
                   Padding(padding: const EdgeInsets.symmetric(horizontal: 4), child: _bas(c('Onaylananlar'), tamam.length)), const SizedBox(height: 5),
                   Wrap(spacing: 8, runSpacing: 8, children: [for (final b in tamam) SizedBox(width: en, child: Dokun(basinca: () => _ac(b), child: Container(
                     height: 50, padding: const EdgeInsets.symmetric(horizontal: 8), decoration: BoxDecoration(color: const Color(0xD9FFFFFF), borderRadius: BorderRadius.circular(18)),
-                    child: Row(children: [Container(width: 34, height: 34, alignment: Alignment.center, decoration: const BoxDecoration(color: buz, shape: BoxShape.circle), child: Ikon(belgeSimge(b), boy: 18, cift: true)), const SizedBox(width: 8), Expanded(child: Text(belgeAdi(b), maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(14, w6, yazi, 1.15))), const SizedBox(width: 5), _tik(19)]),
+                    child: Row(children: [Padding(padding: const EdgeInsets.only(left: 5), child: Ikon(belgeSimge(b), boy: 22, cift: true)), const SizedBox(width: 8), Expanded(child: Text(belgeAdi(b), maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(14, w6, yazi, 1.15))), const SizedBox(width: 5), _tik(19)]),
                   )))]),
                 ]);
               }))),

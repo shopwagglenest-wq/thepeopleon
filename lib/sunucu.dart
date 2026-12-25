@@ -6,7 +6,7 @@ import 'dart:io' hide BytesBuilder;
 import 'dart:typed_data';
 import 'arac.dart';
 
-const adres = String.fromEnvironment('SUNUCU', defaultValue: 'https://test.thepeopleon.com');
+const adres = String.fromEnvironment('SUNUCU', defaultValue: 'https://thepeopleon.com');
 
 class Hata implements Exception {
   Hata(this.mesaj, [this.kod = 0]);
@@ -74,6 +74,14 @@ class Sunucu {
 
   Future<J> gonder(String yol, [Object govde = const <String, Object?>{}]) async => _oku(await _iste(yol, govde: govde));
   Future<J> yukle(String yol, Dosya dosya, {String alan = 'dosya', J? govde}) async => _oku(await _iste(yol, dosya: dosya, alan: alan, govde: govde));
+
+  Future<Uint8List> resim(String ad) async {
+    final y = await _iste('/foto/$ad');
+    if (y.statusCode != 200) { await y.drain<void>(); throw Hata(c('Fotoğraf bulunamadı.'), y.statusCode); }
+    final b = BytesBuilder(copy: false);
+    try { await y.forEach(b.add); } catch (_) { throw Hata(c('Bağlantı kurulamadı. İnternetinizi kontrol edin.')); }
+    return b.takeBytes();
+  }
 
   // Belgeyi telefonun geçici klasörüne indirir
   Future<File> indir(String yol) async {

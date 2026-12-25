@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'arac.dart';
 import 'ekran/giris.dart';
 import 'ekran/kabuk.dart';
+import 'ekran/kilit.dart';
 import 'oturum.dart';
 import 'parca/dalga.dart';
 import 'parca/parca.dart';
@@ -24,7 +25,7 @@ class Uygulama extends StatelessWidget {
   Widget build(BuildContext context) => ListenableBuilder(listenable: oturum, builder: (_, _) => MaterialApp(
         title: 'PeopleOn', debugShowCheckedModeBanner: false, theme: tema(), navigatorKey: gezgin,
         locale: Locale(dil), supportedLocales: [for (final d in diller.keys) Locale(d)], localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: DalgaSaati(child: child!)),
+        builder: (context, child) => MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: DalgaSaati(child: Stack(fit: StackFit.expand, children: [child!, if (oturum.kilitli && oturum.ben != null) const KilitEkrani()]))),
         home: Kok(acilis: acilis),
       ));
 }
@@ -37,14 +38,16 @@ class Kok extends StatefulWidget {
   State<Kok> createState() => _KokState();
 }
 
-class _KokState extends State<Kok> with SingleTickerProviderStateMixin {
+class _KokState extends State<Kok> with SingleTickerProviderStateMixin, WidgetsBindingObserver {
   late final _perde = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
   bool _icerde = false;
   late bool _acilis = widget.acilis;
   @override
-  void initState() { super.initState(); _icerde = !widget.acilis && oturum.ben != null; if (_icerde) _perde.value = 1; oturum.addListener(_bak); }
+  void initState() { super.initState(); _icerde = !widget.acilis && oturum.ben != null; if (_icerde) _perde.value = 1; oturum.addListener(_bak); WidgetsBinding.instance.addObserver(this); }
   @override
-  void dispose() { oturum.removeListener(_bak); _perde.dispose(); super.dispose(); }
+  void didChangeAppLifecycleState(AppLifecycleState state) => oturum.gorunum(state);
+  @override
+  void dispose() { WidgetsBinding.instance.removeObserver(this); oturum.removeListener(_bak); _perde.dispose(); super.dispose(); }
   void _bak() {
     if (_icerde && oturum.ben == null) {
       gezgin.currentState?.popUntil((r) => r.isFirst);

@@ -4,7 +4,9 @@
 <plist version="1.0">
 <dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Belgelerinizin fotoğrafını çekmek için kamera kullanılır.</string>
+	<string>Belgelerinizin ve profil fotoğrafınızın çekilmesi için kamera kullanılır.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Hesabınızı şifre yazmadan, yüzünüzle açabilmeniz için.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
@@ -46,7 +48,7 @@
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Fotoğraflarınızdaki belgeleri yükleyebilmeniz için.</string>
+	<string>Belgelerinizi ve profil fotoğrafınızı galeriden seçebilmeniz için.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

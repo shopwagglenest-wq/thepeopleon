@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import '../arac.dart';
 import '../oturum.dart';
+import '../parca/kabartma.dart';
 import '../parca/alan.dart';
 import '../parca/ikon.dart';
 import '../parca/parca.dart';
@@ -27,7 +28,7 @@ class _ProfilState extends State<Profil> {
       ], gonder: (v) async { final y = {for (final k in ['isletme', 'gorev', 'bas', 'bit', 'aciklama']) k: '${v[k] ?? ''}'}; setState(() => i == null ? _isler!.insert(0, y) : _isler![i] = y); haber(c('Kaydet düğmesine basınca özgeçmişinize işlenir.')); });
 
   @override
-  Widget build(BuildContext context) => Veriyle(anahtar: 'profil', baslik: c('Özgeçmişim'), getir: () => sunucu.al('/profil'), ciz: (context, p, yenile) {
+  Widget build(BuildContext context) => Veriyle(anahtar: 'profil', baslik: '[[${c('Özgeçmişim')}]]', kose: 28, alt: '\u00a0', sol: benim(), sag: zil(), dipte: dipPayi, getir: () => sunucu.al('/profil'), ciz: (context, p, yenile) {
         final tam = p['tam'] == true, cv = p['cv_adi'] as String?, isler = _isler ??= [for (final i in p['isler']) J.from(i)];
         Alan a(String k, String e, {String tur = 'yazi', bool g = false, int? n}) => Alan(k, c(e), tur: tur, gerekli: g, deger: p[k], enCok: n);
         return FormSayfasi(
@@ -35,13 +36,13 @@ class _ProfilState extends State<Profil> {
           on: [
             kutu(Padding(padding: const EdgeInsets.fromLTRB(kenar, 0, kenar, 16), child: Text(tam ? c('Size uygun bir pozisyon çıktığında buradan ve e-postayla haber veririz.') : c('Pozisyonunuzu ve telefonunuzu yazın, bir iş deneyimi ekleyin ya da CV dosyanızı yükleyin. Ekibimiz ancak o zaman sizi otellere önerebilir.'), style: tip(15, FontWeight.w400, yaziAcik)))),
             kutu(Kart(child: Row(children: [
-              Container(width: 48, height: 48, alignment: Alignment.center, decoration: BoxDecoration(color: cv == null ? sari : soluk, shape: BoxShape.circle), child: Ikon('dosya', boy: 22, renk: cv == null ? sariKoyu : koyuYesil)), const SizedBox(width: 14),
+              Container(width: 48, height: 48, alignment: Alignment.center, decoration: cv == null ? const Kabartma.uyari() : const Kabartma.nane(), child: Ikon('dosya', boy: 24, renk: cv == null ? sariKoyu : koyuYesil)), const SizedBox(width: 14),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(c('CV dosyası'), style: tip(16.5, w6)), Text(cv ?? c('PDF, Word ya da fotoğraf yükleyebilirsiniz.'), maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(13.5, FontWeight.w400, yaziAcik))])), const SizedBox(width: 8),
               Kucuk(cv == null ? c('Yükle') : c('Diğer'), basinca: () { Future<void> y() async { final d = await dosyaSec(); if (d != null) await dene(() async { await sunucu.yukle('/profil/cv', d, alan: 'cv'); yenileHepsi(); }, 'CV yüklendi.'); } cv == null ? y() : menuAc(c('CV dosyası'), [('goz', c('Aç'), () => belgeAc('/profil/cv'), false), ('yukle', c('Tekrar yükle'), y, false)]); }),
             ]))),
             kutu(Bolum(c('İş deneyimi'), sag: c('Ekle'), basinca: _is)),
             if (isler.isEmpty) kutu(Padding(padding: const EdgeInsets.symmetric(horizontal: kenar), child: Text(c('Henüz iş deneyimi eklemediniz.'), style: tip(15, FontWeight.w400, yaziAcik)))),
-            for (final (i, x) in isler.indexed) kutu(Kaydir(eylemler: [('cop', c('Sil'), kirmizi, () => setState(() => _isler!.removeAt(i)))], child: Satir(bas: Yuz('${x['isletme']}'), baslik: '${x['gorev']}', alt: '${x['isletme']}, ${x['bas']} – ${'${x['bit'] ?? ''}'.isEmpty ? c('sürüyor') : x['bit']}', sag: const Ikon('kalem', boy: 19, renk: yaziAcik), basinca: () => _is(i)))),
+            for (final (i, x) in isler.indexed) kutu(Kaydir(eylemler: [('cop', c('Sil'), kirmizi, () => setState(() => _isler!.removeAt(i)))], child: Satir(bas: Yuz('${x['isletme']}', simge: 'firmalar'), baslik: '${x['gorev']}', alt: '${x['isletme']}, ${x['bas']} – ${'${x['bit'] ?? ''}'.isEmpty ? c('sürüyor') : x['bit']}', sag: const Ikon('kalem', boy: 19, renk: yaziAcik), basinca: () => _is(i)))),
             const SliverToBoxAdapter(child: SizedBox(height: 10)),
           ],
           alanlar: [

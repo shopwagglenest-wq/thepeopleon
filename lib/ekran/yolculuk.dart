@@ -22,7 +22,7 @@ String yere(String ad) {
 class Yolculuk extends StatelessWidget {
   const Yolculuk({super.key});
   @override
-  Widget build(BuildContext context) => Veriyle(anahtar: 'yolculuk', baslik: c('Yolculuk'), getir: () => sunucu.al('/adaylar/${oturum.ben!['aday_id']}'), ciz: (context, d, yenile) {
+  Widget build(BuildContext context) => Veriyle(anahtar: 'yolculuk', alt: '\u00a0', sol: benim(), sag: zil(), dipte: dipPayi, getir: () => sunucu.al('/adaylar/${oturum.ben!['aday_id']}'), ciz: (context, d, yenile) {
         final a = d['aday'] as J, varis = tarih(a['varis']), var_ = a['ucus_no'] != null && varis != null, yer = '${a['nereye'] ?? c('Türkiye')}', kalan = var_ ? -kacGun(a['varis']) : 0;
         final adim = <(String, String, String)>[
           ('servis', c('Karşılama ve lojman'), '${a['lojman'] ?? c('Otel bilgiyi ekleyince burada görürsünüz.')}'),
@@ -53,9 +53,9 @@ class _UcusKarti extends StatelessWidget {
     final kalkti = tarih(a['kalkis']);
     Widget uc(String ad, String s, bool sag) => Expanded(child: Column(crossAxisAlignment: sag ? CrossAxisAlignment.end : CrossAxisAlignment.start, children: [FittedBox(fit: BoxFit.scaleDown, child: Text(ad, style: tip(20.5, w7, Colors.white))), Text(s, style: tip(14.5, FontWeight.w400, const Color(0xFFE3EAE4)))]));
     return Container(
-      margin: const EdgeInsets.symmetric(horizontal: kenar), padding: const EdgeInsets.fromLTRB(21, 12, 21, 13), decoration: Kabartma.renk(yesil, r: 28),
+      margin: const EdgeInsets.symmetric(horizontal: kenar), padding: const EdgeInsets.fromLTRB(21, 12, 21, 13), decoration: Kabartma.kart(renk: yesil),
       child: Column(children: [
-        SizedBox(height: 82, child: TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 1200), curve: Curves.easeInOutCubic, builder: (_, t, _) => CustomPaint(size: const Size(double.infinity, 82), painter: _Yay(t), child: Align(alignment: Alignment(-1 + t, -1), child: Opacity(opacity: (t * 2).clamp(0, 1), child: Container(width: 48, height: 48, alignment: Alignment.center, decoration: const BoxDecoration(color: kum, shape: BoxShape.circle), child: Transform.rotate(angle: .55 + .25 * t, child: const Ikon('ucak', boy: 25, cift: true)))))))),
+        SizedBox(height: 82, child: TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 1200), curve: Curves.easeInOutCubic, builder: (_, t, _) => CustomPaint(size: const Size(double.infinity, 82), painter: _Yay(t), child: Align(alignment: Alignment(-1 + t, -1), child: Opacity(opacity: (t * 2).clamp(0, 1), child: Container(width: 48, height: 48, alignment: Alignment.center, decoration: const Kabartma.simge(), child: Transform.rotate(angle: .55 + .25 * t, child: const Ikon('ucak', boy: 25, cift: true)))))))),
         const SizedBox(height: 8),
         Row(children: [uc('${a['nereden'] ?? ulke('${a['ulke']}')}', kalkti == null ? '' : saat(kalkti), false), const SizedBox(width: 14), uc(yer, saat(a['varis']), true)]),
         const SizedBox(height: 14),

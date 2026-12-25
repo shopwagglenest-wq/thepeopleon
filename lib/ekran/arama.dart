@@ -38,11 +38,11 @@ class AramaIci extends StatelessWidget {
   final String baslik;
   void _islem(J k, J x) {
     final alan = (x['alan'] as List).cast<J>();
-    formAc(baslik: c(x['ad']), alt: k['ad'], kisi: k['ad'], dugme: c(x['ad']), olumsuz: x['olumsuz'] == true, metin: alan.isNotEmpty ? null : x['kod'] == 'izin' ? c('{ad} adlı adaya yeni bir onay bağlantısı gönderilir, eskisi çalışmaz.', {'ad': k['ad']}) : c('{ad} için bu adımı onaylıyor musunuz?', {'ad': k['ad']}),
+    formAc(baslik: c(x['ad']), alt: k['ad'], kisi: Yuz.k(k, boy: 52), dugme: c(x['ad']), olumsuz: x['olumsuz'] == true, metin: alan.isNotEmpty ? null : x['kod'] == 'izin' ? c('{ad} adlı adaya yeni bir onay bağlantısı gönderilir, eskisi çalışmaz.', {'ad': k['ad']}) : c('{ad} için bu adımı onaylıyor musunuz?', {'ad': k['ad']}),
         alanlar: [for (final f in alan) Alan(f['ad'], c(f['etiket']), tur: f['tur'], deger: f['tur'] == 'gun' ? iso(DateTime.now()) : null)], gonder: (v) async { final r = await sunucu.gonder('/eslesme/${k['id']}/islem/${x['kod']}', v); yenileHepsi(); r['adres'] == null ? haber(c('İşlem kaydedildi.')) : onayBagi(r['adres']); });
   }
   @override
-  Widget build(BuildContext context) => Veriyle(anahtar: 'arama$id', baslik: baslik, getir: () => sunucu.al('/arama/$id'), ciz: (context, d, yenile) {
+  Widget build(BuildContext context) => Veriyle(anahtar: 'arama$id', baslik: baslik, kose: 28, alt: '\u00a0', getir: () => sunucu.al('/arama/$id'), ciz: (context, d, yenile) {
         final a = d['arama'] as J, l = (d['adaylar'] as List).cast<J>(), admin = oturum.admin;
         return Sayfa(baslik: a['pozisyon'], alt: '${a['otel']}, ${a['sehir']}', kose: 28, yenile: yenile, sag: Yuvarlak('diger', etiket: c('Diğer işlemler'), zemin: gece, basinca: () => menuAc(a['pozisyon'], [if (admin && a['acik'] == true) ('arti', c('Havuzdan gönder'), () => git(const Havuz()), false), ('kapali', a['acik'] == true ? c('Aramayı kapat') : c('Yeniden aç'), () => dene(() async { await sunucu.gonder('/arama/$id/durum'); yenileHepsi(); }), false)])), icerik: [
           kutu(Padding(padding: const EdgeInsets.fromLTRB(kenar, 22, kenar, 0), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -53,7 +53,7 @@ class AramaIci extends StatelessWidget {
           if (!admin && (d['hazirlik'] ?? 0) > 0) kutu(Padding(padding: const EdgeInsets.fromLTRB(kenar, 0, kenar, 12), child: Text(c('{n} adayın onayı bekleniyor. Onay verince burada görünür.', {'n': d['hazirlik']}), style: tip(14.5, FontWeight.w400, yaziAcik)))),
           if (l.isEmpty) kutu(Bos(admin ? c('Henüz aday eklenmedi.') : c('Size sunulan aday henüz yok.'), simge: 'adaylar')),
           SliverList.list(children: [for (final k in l) Kart(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Dokun(basinca: () => git(Kisi(k['yadayi_id'], k['ad'])), child: Row(children: [Yuz(k['ad'], boy: 56), const SizedBox(width: 14), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(k['ad'], style: tip(17.5, w7)), Text('${k['pozisyon']}${'${k['sehir'] ?? ''}'.isEmpty ? '' : ', ${k['sehir']}'}, ${c('{n} yıl', {'n': k['deneyim']})}', style: tip(14, FontWeight.w400, yaziAcik))])), const Ikon('ok', boy: 16, renk: yaziAcik)])),
+            Dokun(basinca: () => git(Kisi(k['yadayi_id'], k['ad'], foto: k['foto'])), child: Row(children: [Yuz.k(k, boy: 56), const SizedBox(width: 14), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(k['ad'], style: tip(17.5, w7)), Text('${k['pozisyon']}${'${k['sehir'] ?? ''}'.isEmpty ? '' : ', ${k['sehir']}'}, ${c('{n} yıl', {'n': k['deneyim']})}', style: tip(14, FontWeight.w400, yaziAcik))])), const Ikon('ok', boy: 16, renk: yaziAcik)])),
             Padding(padding: const EdgeInsets.only(top: 13), child: Etiket(c(_durum[k['durum']]!), tur: k['durum'] == 'olumsuz' ? 'kotu' : ['onay', 'gorusme', 'teklif'].contains(k['durum']) ? 'sari' : '')),
             if (k['durum'] == 'basladi') Padding(padding: const EdgeInsets.only(top: 14), child: Row(children: [Halka(((k['gecen'] ?? 0) as int).clamp(0, 999), d['sure']), const SizedBox(width: 14), Expanded(child: Text(c('{t} tarihinde başladı. {n} günlük uyum takibi sürüyor.', {'t': gun(k['baslama']), 'n': d['sure']}), style: tip(14.5)))])),
             if (k['gorusme'] != null && ['gorusme', 'teklif'].contains(k['durum'])) Padding(padding: const EdgeInsets.only(top: 12), child: Text(c('Görüşme: {t}', {'t': gunSaat(k['gorusme'])}), style: tip(15, w6))),

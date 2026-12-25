@@ -32,6 +32,10 @@ class _Boya extends CustomPainter {
   bool shouldRepaint(_Boya o) => o.parcalar.length != parcalar.length || o.parcalar.last != parcalar.last;
 }
 
+// Çizimin kendi ortası karenin ortasına gelir, simge yuvarlağın içinde kaymaz
+final _ortalar = <String, Offset>{};
+Offset _orta(String d) => _ortalar.putIfAbsent(d, () => const Offset(12, 12) - yolCiz(d).getBounds().center);
+
 class _Cizgi extends CustomPainter {
   _Cizgi(this.cizgi, this.ic, this.renk, this.dolgu);
   final String cizgi, ic;
@@ -39,9 +43,10 @@ class _Cizgi extends CustomPainter {
   final Color? dolgu;
   @override
   void paint(Canvas t, Size s) {
-    t.scale(s.width / 24);
+    final o = s.width / 24, kalin = s.width <= 28 ? 2.1 : (2.45 + (s.width - 28) * .022) / o; // büyük simgenin çizgisi kabalaşmaz
+    t..scale(o)..translate(_orta(cizgi).dx, _orta(cizgi).dy);
     if (dolgu != null && ic.isNotEmpty) t.drawPath(yolCiz(ic), Paint()..color = dolgu!);
-    t.drawPath(yolCiz(cizgi), Paint()..style = PaintingStyle.stroke..strokeWidth = 1.9..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round..color = renk);
+    t.drawPath(yolCiz(cizgi), Paint()..style = PaintingStyle.stroke..strokeWidth = kalin..strokeCap = StrokeCap.round..strokeJoin = StrokeJoin.round..color = renk);
   }
   @override
   bool shouldRepaint(_Cizgi o) => o.cizgi != cizgi || o.renk != renk || o.dolgu != dolgu;

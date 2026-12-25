@@ -7,6 +7,7 @@ import '../arac.dart';
 import '../sunucu.dart';
 import '../tema.dart';
 import '../veri/adlar.dart';
+import 'butun.dart';
 import 'ikon.dart';
 import 'kabartma.dart';
 import 'parca.dart';
@@ -37,13 +38,13 @@ class AlanIci extends StatelessWidget {
 }
 final epostaMi = RegExp(r'^[^\s@]+@[^\s@]+\.[^\s@]+$');
 
-// Simgenin durduğu yuvarlak: yanlışta kızarır
+// Alanın başındaki simge: yanlışta kızarır
 class _AlanSimge extends StatelessWidget {
   const _AlanSimge(this.simge, this.kotu);
   final String simge;
   final bool kotu;
   @override
-  Widget build(BuildContext context) => Container(width: 38, height: 38, margin: const EdgeInsets.only(left: 8, right: 13), alignment: Alignment.center, decoration: kotu ? const Kabartma(ust: Color(0xFFFAE9E5), alt: Color(0xFFF3CFC8), isik: Colors.white, golge: null, kalin: 1) : const Kabartma.nane(), child: Ikon(simge, boy: 19, renk: kotu ? kirmizi : yazi));
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(left: 19, right: 13), child: Ikon(simge, boy: 22, renk: kotu ? kirmizi : koyuYesil));
 }
 
 // Alanın altına inen kısa uyarı
@@ -96,7 +97,7 @@ class _GirisState extends State<Giris> {
             textCapitalization: widget.tur == TextInputType.name ? TextCapitalization.words : widget.tur == TextInputType.text ? TextCapitalization.sentences : TextCapitalization.none, scrollPadding: const EdgeInsets.all(110), style: tip(16.5, w5),
             decoration: _sus(widget.etiket, hata: widget.hata, bos: widget.kalem.text.isEmpty, cok: widget.satir > 1,
               sade: widget.sade, on: widget.simge == null ? null : _AlanSimge(widget.simge!, widget.hata != null),
-              son: widget.gizli ? Yuvarlak('goz', etiket: c('Şifreyi göster'), zemin: Colors.transparent, renk: _gizli ? yaziAcik : yesil, dolu: !_gizli, basinca: () => setState(() => _gizli = !_gizli)) : widget.sade && widget.tur == TextInputType.emailAddress ? ListenableBuilder(listenable: widget.kalem, builder: (_, _) => AnimatedScale(scale: epostaMi.hasMatch(widget.kalem.text.trim()) ? 1 : 0, duration: const Duration(milliseconds: 240), curve: Curves.easeOutBack, child: const Padding(padding: EdgeInsets.only(right: 16), child: Align(widthFactor: 1, child: Ikon('onay', boy: 23, cift: true))))) : null),
+              son: widget.gizli ? Yuvarlak('goz', etiket: c('Şifreyi göster'), zemin: Colors.transparent, renk: _gizli ? yaziAcik : yesil, dolu: !_gizli, basinca: () => setState(() => _gizli = !_gizli)) : widget.sade && widget.tur == TextInputType.emailAddress ? ListenableBuilder(listenable: widget.kalem, builder: (_, _) => AnimatedScale(scale: epostaMi.hasMatch(widget.kalem.text.trim()) ? 1 : 0, duration: const Duration(milliseconds: 240), curve: Curves.easeOutBack, child: Padding(padding: const EdgeInsets.only(right: 13), child: Align(widthFactor: 1, child: Container(width: 28, height: 28, alignment: Alignment.center, decoration: const Kabartma.nane(), child: const Ikon('tik', boy: 16, renk: gece)))))) : null),
           ),
         ),
       );
@@ -134,25 +135,29 @@ class Isaret extends StatelessWidget {
 }
 
 // Alttan açılan pencere
-Future<T?> pencere<T>(Widget Function(BuildContext) icerik) => showModalBottomSheet<T>(
+Future<T?> pencere<T>(Widget Function(BuildContext) icerik) {
+  odakBirak();
+  return showModalBottomSheet<T>(
       context: gezgin.currentContext!, isScrollControlled: true, useSafeArea: true, backgroundColor: Colors.transparent, barrierColor: const Color(0x8A141B17), elevation: 0,
       sheetAnimationStyle: const AnimationStyle(duration: Duration(milliseconds: 420), curve: egri, reverseDuration: Duration(milliseconds: 260), reverseCurve: Curves.easeIn),
       builder: (b) => Padding(padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(b).bottom), child: Container(
         decoration: const BoxDecoration(color: kum, borderRadius: BorderRadius.vertical(top: Radius.circular(32))), clipBehavior: Clip.antiAlias,
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           Container(width: 44, height: 5, margin: const EdgeInsets.only(top: 12, bottom: 6), decoration: BoxDecoration(color: const Color(0xFFCBC5B4), borderRadius: BorderRadius.circular(3))),
-          Flexible(child: icerik(b)),
+          Flexible(child: GestureDetector(behavior: HitTestBehavior.translucent, onTap: odakBirak, child: icerik(b))),
         ]),
       )),
     );
+}
 
 class PencereBasi extends StatelessWidget {
   const PencereBasi(this.baslik, {super.key, this.alt, this.kisi});
   final String baslik;
-  final String? alt, kisi;
+  final String? alt;
+  final Widget? kisi;
   @override
   Widget build(BuildContext context) => Padding(padding: const EdgeInsets.fromLTRB(kenar, 14, kenar, 16), child: Row(children: [
-        if (kisi != null) ...[Yuz(kisi!, boy: 52), const SizedBox(width: 14)],
+        if (kisi != null) ...[kisi!, const SizedBox(width: 14)],
         Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Semantics(header: true, child: Text(baslik, style: tip(22, w7))), if (alt != null) Text(alt!, style: tip(14.5, FontWeight.w400, yaziAcik))])),
       ]));
 }
@@ -252,9 +257,19 @@ class _FormState extends State<Form_> {
   void initState() { super.initState(); for (final a in widget.alanlar) { v[a.ad] ??= a.deger; } }
   @override
   void dispose() { for (final k in _kalem.values) { k.dispose(); } super.dispose(); }
+  // Eksik alan ekranın dışındaysa oraya kaydırır. Yazarken ekranı oynatmaz.
+  final _yer = <String, GlobalKey>{};
+  @override
+  void didUpdateWidget(Form_ o) {
+    super.didUpdateWidget(o);
+    if (widget.hata.isEmpty || identical(widget.hata, o.hata)) return;
+    final ilk = widget.alanlar.firstWhere((a) => widget.hata.containsKey(a.ad)).ad;
+    WidgetsBinding.instance.addPostFrameCallback((_) { if (FocusManager.instance.primaryFocus?.context?.widget is EditableText) return; final b = _yer[ilk]?.currentContext; if (b != null) Scrollable.ensureVisible(b, alignment: .3, duration: const Duration(milliseconds: 320), curve: egri); });
+  }
   void _yaz(String ad, dynamic d) { setState(() => v[ad] = d); widget.degisti?.call(); }
 
-  Widget _alan(Alan a) {
+  Widget _alan(Alan a) => Butun(pay: a.tur == 'bas' ? 60 : 0, child: _alanIci(a));
+  Widget _alanIci(Alan a) {
     switch (a.tur) {
       case 'not': return Padding(padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 2), child: Text(a.etiket, style: tip(14, FontWeight.w400, yaziAcik)));
       case 'bas': return Padding(padding: const EdgeInsets.only(top: 14, bottom: 2), child: Text(a.etiket, style: tip(19, w7)));
@@ -280,7 +295,7 @@ class _FormState extends State<Form_> {
     );
   }
   @override
-  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final a in widget.alanlar) if (a.goster?.call(v) ?? true) Padding(padding: const EdgeInsets.only(bottom: 12), child: KeyedSubtree(key: ValueKey(a.ad), child: _alan(a)))]);
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [for (final a in widget.alanlar) if (a.goster?.call(v) ?? true) Padding(padding: const EdgeInsets.only(bottom: 12), child: KeyedSubtree(key: _yer.putIfAbsent(a.ad, GlobalKey.new), child: _alan(a)))]);
 }
 
 // Boş ya da yanlış alanlar: alan adı ve yanında yazacak uyarı
@@ -291,13 +306,14 @@ Map<String, String> eksikler(List<Alan> alanlar, Map<String, dynamic> v) => {
     };
 
 // Pencerede form açar. gonder bitince pencere kapanır, sorun çıkarsa yazısı formda görünür.
-Future<bool> formAc({required String baslik, String? alt, String? kisi, required String dugme, List<Alan> alanlar = const [], String? metin, bool olumsuz = false, required Future<void> Function(Map<String, dynamic> v) gonder}) async =>
+Future<bool> formAc({required String baslik, String? alt, Widget? kisi, required String dugme, List<Alan> alanlar = const [], String? metin, bool olumsuz = false, required Future<void> Function(Map<String, dynamic> v) gonder}) async =>
     await pencere<bool>((b) => _FormPencere(baslik, alt, kisi, dugme, alanlar, metin, olumsuz, gonder)) ?? false;
 
 class _FormPencere extends StatefulWidget {
   const _FormPencere(this.baslik, this.alt, this.kisi, this.dugme, this.alanlar, this.metin, this.olumsuz, this.gonder);
   final String baslik, dugme;
-  final String? alt, kisi, metin;
+  final String? alt, metin;
+  final Widget? kisi;
   final List<Alan> alanlar;
   final bool olumsuz;
   final Future<void> Function(Map<String, dynamic>) gonder;
@@ -344,11 +360,11 @@ class Uyari extends StatelessWidget {
 Future<bool> eminMi(String baslik, String metin, Future<void> Function() is_, [String? dugme]) => formAc(baslik: baslik, metin: metin, dugme: dugme ?? baslik, olumsuz: true, gonder: (_) => is_());
 
 // Üç noktadan açılan işlemler
-Future<void> menuAc(String baslik, List<(String simge, String ad, VoidCallback is_, bool kotu)> l, {String? kisi}) async {
+Future<void> menuAc(String baslik, List<(String simge, String ad, VoidCallback is_, bool kotu)> l, {Widget? kisi}) async {
   final f = await pencere<VoidCallback>((b) => Column(mainAxisSize: MainAxisSize.min, children: [
         PencereBasi(baslik, kisi: kisi),
         Flexible(child: SingleChildScrollView(child: Column(children: [
-          for (final (s, ad, is_, kotu) in l) Satir(bas: Container(width: 46, height: 46, alignment: Alignment.center, decoration: kotu ? Kabartma.renk(pembe, golgeli: false) : const Kabartma.nane(), child: Ikon(s, boy: 21, renk: kotu ? kirmizi : yazi)), baslik: ad, basinca: () => Navigator.pop(b, is_)),
+          for (final (s, ad, is_, kotu) in l) Satir(bas: SizedBox(width: 34, height: 36, child: Center(child: Ikon(s, boy: 25, renk: kotu ? kirmizi : koyuYesil))), baslik: ad, basinca: () => Navigator.pop(b, is_)),
           SizedBox(height: MediaQuery.paddingOf(b).bottom + 16),
         ]))),
       ]));

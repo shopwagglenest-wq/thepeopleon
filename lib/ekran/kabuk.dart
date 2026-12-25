@@ -61,11 +61,13 @@ class _KabukState extends State<Kabuk> with TickerProviderStateMixin, WidgetsBin
   void didChangeAppLifecycleState(AppLifecycleState s) { if (s == AppLifecycleState.resumed) { oturum.say(); yenileHepsi(); } }
 
   void _degis() {
+    odakBirak();
     final i = _sekmeler.indexWhere((s) => s.$1 == sekme.value);
     if (i < 0 || i == _simdi) return;
     titre();
-    setState(() { _once = _simdi; _simdi = i; });
-    _kay.forward(from: 0);
+    _once = _simdi; _simdi = i;
+    _kay.forward(from: 0).then((_) { if (mounted) setState(() {}); });
+    setState(() {});
   }
   void _haberVer() {
     final b = oturum.yeni;
@@ -83,15 +85,16 @@ class _KabukState extends State<Kabuk> with TickerProviderStateMixin, WidgetsBin
     _acilan.add(_sekmeler[_simdi].$1);
     return PopScope(
       canPop: _simdi == 0, onPopInvokedWithResult: (oldu, _) { if (!oldu) sekme.value = 'ana'; },
-      child: Stack(children: [
-        for (final (i, s) in _sekmeler.indexed) if (_acilan.contains(s.$1)) Positioned.fill(child: Offstage(offstage: i != _simdi, child: TickerMode(enabled: i == _simdi, child: AnimatedBuilder(
+      child: ColoredBox(color: kum, child: Stack(children: [
+        for (final (i, s) in _sekmeler.indexed) if (_acilan.contains(s.$1)) Positioned.fill(child: Offstage(offstage: i != _simdi && !(i == _once && _kay.isAnimating), child: TickerMode(enabled: i == _simdi, child: AnimatedBuilder(
           animation: _kay,
-          builder: (_, cocuk) { final t = i == _simdi ? Curves.easeOut.transform((_kay.value * 1.5).clamp(0, 1)) : 1.0; return t == 1 ? cocuk! : Opacity(opacity: .35 + .65 * t, child: Transform.translate(offset: Offset((_simdi > _once ? 22 : -22) * (1 - t), 0), child: cocuk)); },
+          // Üstte kalan ekran solar ya da belirir, alttaki yerinde durur: koyu üst alan hiç kopmaz
+          builder: (_, cocuk) { final t = Curves.easeInOut.transform((_kay.value * 1.5).clamp(0, 1)); return IgnorePointer(ignoring: i != _simdi, child: Opacity(opacity: i == _simdi && _simdi > _once ? t : i == _once && _once > _simdi ? 1 - t : 1, child: cocuk)); },
           child: KeyedSubtree(key: PageStorageKey(s.$1), child: s.$4()),
         )))),
-        Positioned(left: 0, right: 0, bottom: 0, height: pay.bottom + 120, child: const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00AFCDB5), Color(0xE6AFCDB5)], stops: [0, .8]))))),
+        Positioned(left: 0, right: 0, bottom: 0, height: (pay.bottom > 0 ? pay.bottom : 8) + 98, child: const IgnorePointer(child: DecoratedBox(decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00AFCDB5), Color(0xFFAFCDB5)], stops: [0, .24]))))),
         Positioned(left: 18, right: 18, bottom: (pay.bottom > 0 ? pay.bottom : 8) + 6, child: AnimatedBuilder(animation: widget.gir, builder: (_, cocuk) => Transform.translate(offset: Offset(0, 130 * (1 - egri.transform(((widget.gir.value - .5) * 2).clamp(0, 1)))), child: cocuk), child: Material(type: MaterialType.transparency, child: _menu()))),
-      ]),
+      ])),
     );
   }
 
@@ -99,9 +102,9 @@ class _KabukState extends State<Kabuk> with TickerProviderStateMixin, WidgetsBin
   Widget _menu() => Center(heightFactor: 1, child: Container(
         height: 64, constraints: const BoxConstraints(maxWidth: 460), decoration: const Kabartma.cam(),
         child: LayoutBuilder(builder: (context, k) {
-          final n = _sekmeler.length, ic = k.maxWidth - 16, olcek = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1);
+          final n = _sekmeler.length, ic = k.maxWidth - 16, dik = ic < 300, pay = dik ? 50.0 : 62.0, olcek = MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.1);
           final adEn = [for (final s in _sekmeler) (TextPainter(text: TextSpan(text: c(s.$3), style: tip(15, w6)), textDirection: TextDirection.ltr, textScaler: olcek)..layout()).width + 1];
-          final hap = [for (final e in adEn) min(e + 62, ic - (n - 1) * 42.0)];
+          final hap = [for (final e in adEn) min(e + pay, ic - (n - 1) * (dik ? 37.0 : 42.0))];
           (double, double) yer(int secili, int i) { final dar = (ic - hap[secili]) / (n - 1), x = 8 + i * dar + (i > secili ? hap[secili] - dar : 0); return (x, i == secili ? hap[secili] : dar); }
           return AnimatedBuilder(animation: _kay, builder: (_, _) {
             // Önde giden kenar hızlı, arkadaki yavaştır; aradaki fark rengi sıvı gibi uzatır
@@ -117,13 +120,13 @@ class _KabukState extends State<Kabuk> with TickerProviderStateMixin, WidgetsBin
                 final (x1, e1) = yer(_simdi, i);
                 final secim = i == _simdi ? t : i == _once ? 1 - t : 0.0;
                 return Positioned(left: lerpDouble(x0, x1, t), width: lerpDouble(e0, e1, t), top: 0, bottom: 0, child: s.$1 == 'ekle'
-                    ? Center(child: Yuvarlak('arti', etiket: c('Ekle'), zemin: yesil, boy: 44, basinca: () { titre(); ekleAc(); }))
-                    : Dokun(etiket: s.$1 == 'mesajlar' && oturum.mesaj > 0 ? '${c(s.$3)}, ${oturum.mesaj}' : c(s.$3), secili: i == _simdi, kucul: .92, basinca: () => sekme.value = s.$1, child: ListenableBuilder(listenable: oturum, builder: (_, _) => Center(child: ClipRect(clipper: const _Bol(), child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+                    ? Center(child: Yuvarlak('arti', etiket: c('Ekle'), zemin: yesil, boy: dik ? 38 : 44, basinca: () { titre(); ekleAc(); }))
+                    : Dokun(etiket: s.$1 == 'mesajlar' && oturum.mesaj > 0 ? '${c(s.$3)}, ${oturum.mesaj}' : c(s.$3), secili: i == _simdi, kucul: .92, basinca: () => i == _simdi ? basaDon.value++ : sekme.value = s.$1, child: ListenableBuilder(listenable: oturum, builder: (_, _) => Center(child: ClipRect(clipper: const _Bol(), child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
                         Stack(clipBehavior: Clip.none, children: [
                           Ikon(s.$2, boy: 24, renk: Color.lerp(const Color(0xFF465249), Colors.white, secim)!),
                           if (s.$1 == 'mesajlar' && oturum.mesaj > 0) Positioned(right: -10, top: -9, child: Sayi(oturum.mesaj)),
                         ]),
-                        if (secim > 0) ClipRect(child: Align(alignment: Alignment.centerLeft, widthFactor: secim, child: Opacity(opacity: (secim * 2 - 1).clamp(0, 1), child: Padding(padding: const EdgeInsets.only(left: 9), child: SizedBox(width: hap[i] - 61, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(c(s.$3), maxLines: 1, textScaler: olcek, style: tip(15, w6, Colors.white)))))))),
+                        if (secim > 0) ClipRect(child: Align(alignment: Alignment.centerLeft, widthFactor: secim, child: Opacity(opacity: (secim * 2 - 1).clamp(0, 1), child: Padding(padding: const EdgeInsets.only(left: 9), child: SizedBox(width: hap[i] - pay + 1, child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(c(s.$3), maxLines: 1, textScaler: olcek, style: tip(15, w6, Colors.white)))))))),
                       ]))))));
               }(),
             ]);
@@ -154,5 +157,5 @@ void ekleAc() {
 }
 
 // Yüz ve zil: her ana ekranın üst çubuğu
-Widget benim() => Dokun(etiket: c('Hesap'), kucul: .92, basinca: () => sekme.value = 'hesap', child: Yuz(oturum.ben?['ad'] ?? '', boy: 48, halka: true));
+Widget benim() => Dokun(etiket: c('Hesap'), kucul: .92, basinca: () => sekme.value = 'hesap', child: ListenableBuilder(listenable: oturum, builder: (_, _) => Yuz.k(oturum.ben ?? const {}, boy: 48, halka: true)));
 Widget zil() => ListenableBuilder(listenable: oturum, builder: (_, _) => Yuvarlak('zil', etiket: c('Bildirimler'), zemin: gece, sayi: oturum.bildirim, basinca: () => git(const Bildirimler())));

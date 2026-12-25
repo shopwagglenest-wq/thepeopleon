@@ -18,7 +18,7 @@ class Firmalar extends StatefulWidget {
 
 class _FirmalarState extends State<Firmalar> {
   String _tur = 'otel';
-  void _menu(J f) => menuAc(f['ad'], kisi: f['ad'], [
+  void _menu(J f) => menuAc(f['ad'], kisi: Yuz(f['ad'], boy: 52, simge: 'firmalar'), [
         if ('${f['telefon'] ?? ''}'.isNotEmpty) ('telefon', c('Ara'), () => ara(f['telefon']), false),
         if (f['eposta'] != null) ('posta', c('E-posta yaz'), () => postaYaz(f['eposta']), false),
         if (f['kisi_id'] != null) ...[
@@ -32,7 +32,7 @@ class _FirmalarState extends State<Firmalar> {
         final l = [for (final f in (d['liste'] as List).cast<J>()) if (f['tur'] == _tur) f];
         return Sayfa(baslik: c('Firmalar'), yenile: yenile, sag: Yuvarlak('arti', etiket: c('Yeni firma'), zemin: gece, basinca: yeniFirma), icerik: [
           kutu(Bolmeli(secenek: {'otel': c('Oteller'), 'acenta': c('Acentalar')}, secili: _tur, sec: (k) => setState(() => _tur = k))), const SliverToBoxAdapter(child: SizedBox(height: 14)),
-          SliverList.list(children: [for (final f in l) Kaydir(eylemler: [if ('${f['telefon'] ?? ''}'.isNotEmpty) ('telefon', c('Ara'), orta, () => ara(f['telefon'])), if (f['kisi_id'] != null) ('kalem', c('Düzenle'), yesil, () => firmaDuzenle(f))], child: Satir(bas: Yuz(f['ad']), baslik: f['ad'], altSatir: 2, alt: '${f['sehir']}, ${ulke(f['ulke'])}\n${f['kisi'] ?? c('Hesabı yok')}', sag: f['kisi_id'] != null && f['aktif'] != true ? Etiket(c('Kapalı'), tur: 'kotu') : Etiket(c('{n} aday', {'n': f['aday']})), basinca: () => _menu(f)))]),
+          SliverList.list(children: [for (final f in l) Kaydir(eylemler: [if ('${f['telefon'] ?? ''}'.isNotEmpty) ('telefon', c('Ara'), orta, () => ara(f['telefon'])), if (f['kisi_id'] != null) ('kalem', c('Düzenle'), yesil, () => firmaDuzenle(f))], child: Satir(bas: Yuz(f['ad'], simge: 'firmalar'), baslik: f['ad'], altSatir: 2, alt: '${f['sehir']}, ${ulke(f['ulke'])}\n${f['kisi'] ?? c('Hesabı yok')}', sag: f['kisi_id'] != null && f['aktif'] != true ? Etiket(c('Kapalı'), tur: 'kotu') : Etiket(c('{n} aday', {'n': f['aday']})), basinca: () => _menu(f)))]),
         ]);
       });
 }

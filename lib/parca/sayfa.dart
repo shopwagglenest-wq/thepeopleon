@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import '../arac.dart';
 import '../sunucu.dart';
 import '../tema.dart';
+import 'butun.dart';
 import 'dalga.dart';
 import 'damla.dart';
 import 'firca.dart';
@@ -14,13 +15,15 @@ import 'parca.dart';
 const dipPayi = 124.0; // alttaki menünün kapladığı yer
 
 class Sayfa extends StatefulWidget {
-  const Sayfa({super.key, required this.baslik, this.alt, this.ust, this.ustBoy = 0, this.baslikYeri = 2, this.ortada = false, this.baslikBoy = 36, this.solda = false, this.sol, this.sag, this.tasma = 0, this.dalga = 24, this.kose = 0, required this.icerik, this.yenile, this.dip, this.dipte = 40, this.kaydirici, this.yan});
+  const Sayfa({super.key, required this.baslik, this.alt, this.ust, this.ustBoy = 0, this.baslikYeri = 2, this.ortada = false, this.baslikBoy = 36, this.sol, this.sag, this.tasma = 0, this.dalga = 24, this.kose = 0, required this.icerik, this.yenile, this.dip, this.dipte = 40, this.kaydirici, this.yan, this.yuz, this.iskelet = false});
+  final Widget? yuz; // başlığın üstünde ortada duran büyük yuvarlak görsel
+  final bool iskelet; // bilgi henüz gelmedi
   final Widget? yan; // başlığın sağ altındaki parça
   final String baslik;
   final String? alt; // başlığın altındaki küçük yazı
   final Widget? ust; // koyu alandaki ek parça, kaydırınca solar
   final double ustBoy, baslikYeri, baslikBoy, tasma, dalga, kose, dipte;
-  final bool ortada, solda; // ortada: profil ekranı, solda: küçülen başlık yüzün yanına oturur
+  final bool ortada; // profil ekranı
   final Widget? sol, sag, dip;
   final List<Widget> icerik;
   final Future<void> Function()? yenile;
@@ -29,7 +32,26 @@ class Sayfa extends StatefulWidget {
   State<Sayfa> createState() => _SayfaState();
 }
 
-class _SayfaState extends State<Sayfa> {
+class _SayfaState extends State<Sayfa> with SingleTickerProviderStateMixin {
+  // İçerik ilk gelişinde alttan yükselip sırayla belirir
+  late final _gir = AnimationController(vsync: this, duration: const Duration(milliseconds: 620))..forward();
+  Widget _gelen(int i, Widget w) => AnimatedBuilder(key: w.key, animation: _gir, child: w, builder: (_, w) => SliverOpacity(opacity: Curves.easeOut.transform(((_gir.value - min(i, 6) * .07) / .5).clamp(0.0, 1.0)), sliver: w));
+  @override
+  void initState() { super.initState(); basaDon.addListener(_basa); _kay.addListener(_olcSonra); DalgaSaati.an.addListener(_aralikli); }
+  // Satırların yeri kaydırınca, içerik değişince ve arada bir yeniden ölçülür
+  final _kok = GlobalKey();
+  final _olc = ValueNotifier(0);
+  bool _sirada = false;
+  double _sonOlcum = 0;
+  void _olcSonra() {
+    if (_sirada) return;
+    _sirada = true;
+    WidgetsBinding.instance.addPostFrameCallback((_) { _sirada = false; if (mounted) _olc.value++; });
+  }
+  void _aralikli() { final s = DalgaSaati.an.value; if ((s - _sonOlcum).abs() > .25 && TickerMode.valuesOf(context).enabled) { _sonOlcum = s; _olcSonra(); } }
+  void _basa() { if (mounted && _yer > 0 && TickerMode.valuesOf(context).enabled && ModalRoute.of(context)?.isCurrent != false) _kay.animateTo(0, duration: const Duration(milliseconds: 420), curve: egri); }
+  @override
+  void didUpdateWidget(Sayfa o) { super.didUpdateWidget(o); if (o.iskelet && !widget.iskelet) _gir.forward(from: 0); }
   late final _kay = widget.kaydirici ?? ScrollController();
   bool _yenileniyor = false, _elde = false;
   double get _yer => _kay.hasClients ? _kay.offset : 0;
@@ -60,7 +82,7 @@ class _SayfaState extends State<Sayfa> {
   }
 
   @override
-  void dispose() { if (widget.kaydirici == null) _kay.dispose(); super.dispose(); }
+  void dispose() { basaDon.removeListener(_basa); DalgaSaati.an.removeListener(_aralikli); _kay.removeListener(_olcSonra); _olc.dispose(); _gir.dispose(); if (widget.kaydirici == null) _kay.dispose(); super.dispose(); }
 
   @override
   Widget build(BuildContext context) {
@@ -68,24 +90,31 @@ class _SayfaState extends State<Sayfa> {
     final cubuk = guvenli.top + 66, altYazi = (widget.alt ?? '').isNotEmpty;
     // Başlığın büyük halinin boyu ölçülür, uzunsa sığacak kadar küçülür
     final yaziBoya = Baslik(widget.baslik, widget.baslikBoy, olcek: olcek, ortada: widget.ortada);
-    final sig = min(1.0, (g.width - 2 * kenar) / (yaziBoya.en + (yaziBoya.izli ? widget.baslikBoy * .6 : 0))), by = yaziBoya.yukseklik * sig;
+    final sig = min(1.0, (g.width - 2 * kenar) / (yaziBoya.en + (yaziBoya.izli ? widget.baslikBoy * .6 : 0))), by = widget.baslik.isEmpty ? widget.baslikBoy * 2.54 : yaziBoya.yukseklik * sig;
     final boy = widget.baslikYeri + by + (altYazi ? 26 * olcek.scale(1) : 0) + widget.ustBoy + _alti, yol = max(1.0, boy - 14);
     _yol = yol;
     final geriVar = widget.sol == null && Navigator.canPop(context), sol = widget.sol ?? (geriVar ? Yuvarlak('geri', etiket: c('Geri'), basinca: () => Navigator.maybePop(context)) : null);
 
+    // Büyük başlık içerikle birlikte yukarı çıkarken küçülüp solar, yerine çubuğun ortasında küçüğü belirir. Yüze ve düğmelere değmez.
     Widget baslik() {
-      final t = (_bas / yol).clamp(0.0, 1.0), kucuk = (yaziBoya.satir.length > 1 ? 15.0 : 18.0) / widget.baslikBoy;
-      final son = min(kucuk, (g.width - 2 * (kenar + 58)) / yaziBoya.en), s = sig + (son - sig) * t, w = yaziBoya.en * s, h = yaziBoya.yukseklik * s;
-      final x0 = widget.ortada ? (g.width - w) / 2 : kenar, x1 = widget.solda ? kenar + 60 : (g.width - w) / 2;
-      final y0 = cubuk + widget.baslikYeri - min(_yer, 0.0), y1 = guvenli.top + 8 + 24 - h / 2;
-      return Positioned(left: x0 + (x1 - x0) * Curves.easeInOut.transform(t), top: y0 + (y1 - y0) * t, child: Transform.scale(scale: s, alignment: Alignment.topLeft, child: Semantics(header: true, label: yaziBoya.metin, child: CustomPaint(size: Size(yaziBoya.en, yaziBoya.yukseklik), painter: _Yazi(yaziBoya, (1 - t * 2).clamp(0.0, 1.0))))));
+      final t = (_bas / yol).clamp(0.0, 1.0), git = (_bas / (widget.baslikYeri + by * .62)).clamp(0.0, 1.0), s = sig * (1 - .16 * git), w = yaziBoya.en * s, h = yaziBoya.yukseklik * s;
+      final gor = 1 - Curves.easeIn.transform(git), kucuk = egri.transform(((t - .5) / .34).clamp(0.0, 1.0));
+      return Stack(children: [
+        if (gor > 0) Positioned.fill(top: widget.ortada ? 0 : guvenli.top + 57, child: ClipRect(child: Stack(clipBehavior: Clip.none, children: [Positioned(
+          left: widget.ortada ? (g.width - w) / 2 : kenar, top: cubuk + widget.baslikYeri + by - h - _yer - (widget.ortada ? 0 : guvenli.top + 57),
+          child: TweenAnimationBuilder<double>(key: ValueKey(widget.baslik), tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 260), builder: (_, a, w) => Opacity(opacity: a * gor, child: w), child: Transform.scale(scale: s, alignment: Alignment.topLeft, child: Semantics(header: true, label: yaziBoya.metin, child: CustomPaint(size: Size(yaziBoya.en, yaziBoya.yukseklik), painter: _Yazi(yaziBoya, 1))))),
+        )]))),
+        if (kucuk > 0) Positioned(left: kenar + 58, right: kenar + 58, top: guvenli.top + 8 + 10 * (1 - kucuk), height: 48, child: ExcludeSemantics(child: Opacity(opacity: kucuk, child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(yaziBoya.metin, maxLines: 1, style: tip(18, w7, Colors.white).copyWith(letterSpacing: -.4))))))),
+      ]);
     }
 
+    // Satırlar menünün, alttaki düğmenin ya da ekran kenarının üstünde biter
+    final altPay = widget.dip != null ? guvenli.bottom + 76 : widget.dipte >= dipPayi ? max(guvenli.bottom, 8) + 78 + widget.dipte - dipPayi : guvenli.bottom + 6;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: Colors.transparent, systemNavigationBarIconBrightness: Brightness.dark),
       child: Scaffold(
-        body: Stack(children: [
-          const Positioned.fill(child: Zemin()),
+        body: ButunSinir(kok: _kok, alt: g.height - altPay, enBoy: g.height * .24, olc: _olc, child: Stack(key: _kok, children: [
+          Positioned(top: 0, left: 0, right: 0, height: g.height, child: const Zemin()),
           Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _Zemin(_kay, () => _yer, cubuk, boy + (_yenileniyor ? 46 : 0) + widget.tasma, yol, widget.dalga, widget.kose, false)))),
           Positioned.fill(child: NotificationListener<ScrollNotification>(
             onNotification: _dinle,
@@ -96,12 +125,17 @@ class _SayfaState extends State<Sayfa> {
                   duration: const Duration(milliseconds: 260), curve: egri, height: cubuk + boy + (_yenileniyor ? 46 : 0), alignment: Alignment.bottomCenter,
                   child: AnimatedBuilder(animation: _kay, builder: (_, cocuk) => Opacity(opacity: (1 - _bas / yol * 3.6).clamp(0.0, 1.0), child: cocuk), child: Stack(children: [if (widget.yan != null) Positioned(right: kenar, bottom: _alti - 8, child: widget.yan!), Align(alignment: Alignment.bottomCenter, child: Padding(padding: EdgeInsets.only(bottom: _alti), child: Column(mainAxisSize: MainAxisSize.min, children: [
                     if (altYazi) AnimatedBuilder(animation: _kay, builder: (_, cocuk) => Opacity(opacity: (1 - _bas / 12).clamp(0.0, 1.0), child: cocuk), child: Container(height: 26 * olcek.scale(1), width: double.infinity, padding: EdgeInsets.only(left: kenar, right: widget.yan == null ? kenar : 104), alignment: widget.ortada ? Alignment.center : Alignment.centerLeft, child: Text(widget.alt!, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(15.5, FontWeight.w400, const Color(0xFFE3EAE4))))),
-                    if (widget.ust != null) SizedBox(height: widget.ustBoy, child: widget.ust),
-                  ])))])),
+                    if (widget.ustBoy > 0) SizedBox(height: widget.ustBoy, child: widget.ust),
+                  ]))), if (widget.yuz != null) Positioned(left: 0, right: 0, bottom: _alti + widget.ustBoy + 84, child: Center(child: widget.yuz!))])),
                 )),
                 if (widget.kose == 0) const SliverToBoxAdapter(child: SizedBox(height: 14)),
-                ...widget.icerik,
-                SliverToBoxAdapter(child: SizedBox(height: widget.dipte + guvenli.bottom + MediaQuery.viewInsetsOf(context).bottom)),
+                SliverToBoxAdapter(child: AnimatedBuilder(animation: _gir, builder: (_, _) => SizedBox(height: 26 * (1 - egri.transform((_gir.value / .75).clamp(0.0, 1.0)))))),
+                for (final (i, w) in widget.icerik.indexed) _gelen(i, w),
+                // Sayfa biraz uzunsa boşluk eklenir ki başlık yarı yolda kalmasın
+                SliverLayoutBuilder(builder: (context, k) {
+                  final dip = widget.dipte + guvenli.bottom + MediaQuery.viewInsetsOf(context).bottom, fazla = k.precedingScrollExtent + dip - k.viewportMainAxisExtent;
+                  return SliverToBoxAdapter(child: SizedBox(height: dip + (fazla > 0 && fazla < yol ? yol - fazla : 0)));
+                }),
               ],
             ),
           )),
@@ -114,9 +148,9 @@ class _SayfaState extends State<Sayfa> {
           Positioned(top: guvenli.top + 8, left: kenar, right: kenar, height: 48, child: Row(children: [?sol, const Spacer(), ?widget.sag])),
           if (widget.dip != null) Positioned(left: 0, right: 0, bottom: 0, child: Container(
             padding: EdgeInsets.fromLTRB(kenar, 26, kenar, guvenli.bottom + 14),
-            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00AFCDB5), Color(0xF2AFCDB5)], stops: [0, .6])), child: widget.dip,
+            decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0x00AFCDB5), Color(0xFFAFCDB5)], stops: [0, .24])), child: widget.dip,
           )),
-        ]),
+        ])),
       ),
     );
   }
@@ -153,11 +187,17 @@ class _Zemin extends CustomPainter {
 // Sunucudan alınan bilgiler: eskisi hemen görünür, yenisi arkadan gelir.
 final onbellek = <String, dynamic>{};
 final yenileyici = ValueNotifier<int>(0);
+final basaDon = ValueNotifier<int>(0); // açık olan sekmeye bir daha dokununca sayfa başa kayar
 void yenileHepsi() => yenileyici.value++;
 
 class Veriyle extends StatefulWidget {
-  const Veriyle({super.key, required this.anahtar, required this.getir, required this.ciz, required this.baslik});
-  final String anahtar, baslik;
+  const Veriyle({super.key, required this.anahtar, required this.getir, required this.ciz, this.baslik = '', this.kose = 0, this.sol, this.sag, this.alt, this.dipte = 40, this.yuz, this.ustBoy = 118});
+  final Widget? yuz; // kişi sayfasında bilgi beklenirken görünen yüz
+  final double ustBoy;
+  final String anahtar, baslik; // baslik boşsa bilgi gelince belirir
+  final double kose, dipte;
+  final Widget? sol, sag;
+  final String? alt;
   final Future<dynamic> Function() getir;
   final Widget Function(BuildContext context, dynamic veri, Future<void> Function() yenile) ciz;
   @override
@@ -188,7 +228,9 @@ class _VeriyleState extends State<Veriyle> {
   @override
   Widget build(BuildContext context) {
     if (_veri != null) return widget.ciz(context, _veri, _al);
-    return Sayfa(baslik: widget.baslik, dipte: dipPayi, icerik: [
+    return Sayfa(iskelet: true, baslik: widget.baslik, alt: widget.alt, kose: widget.kose, sol: widget.sol, sag: widget.sag, dipte: widget.dipte,
+        ortada: widget.yuz != null, baslikYeri: widget.yuz != null ? 77 : 2, baslikBoy: widget.yuz != null ? 25 : 36, ustBoy: widget.yuz != null ? widget.ustBoy : 0,
+        yuz: widget.yuz, icerik: [
       if (_hata != null) SliverToBoxAdapter(child: Column(children: [Bos(_hata!, simge: 'ret'), Padding(padding: const EdgeInsets.symmetric(horizontal: 80), child: Dugme(c('Tekrar dene'), is_: _al, boy: 50))]))
       else const SliverToBoxAdapter(child: Iskelet()),
     ]);
@@ -260,7 +302,7 @@ class Yay extends Simulation {
 
 SliverToBoxAdapter kutu(Widget w) => SliverToBoxAdapter(child: w);
 PageRoute<T> sayfaYolu<T>(Widget w) => _Yol<T>(w);
-Future<T?> git<T>(Widget w) => gezgin.currentState!.push<T>(sayfaYolu(w));
+Future<T?> git<T>(Widget w) { odakBirak(); return gezgin.currentState!.push<T>(sayfaYolu(w)); }
 
 // Yeni ekran sağdan kayar, iki telefonda da kenardan çekince geri döner
 class _Yol<T> extends PageRoute<T> {

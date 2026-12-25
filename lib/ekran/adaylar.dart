@@ -80,15 +80,23 @@ class _SonsuzState<T> extends State<SonsuzListe<T>> {
   bool _mesgul = false;
   int _no = 0;
   @override
-  void initState() { super.initState(); _kay.addListener(_dip); _koy(onbellek[widget.anahtar]); _al(); yenileyici.addListener(_al); }
+  void initState() { super.initState(); _kay.addListener(_dip); _koy(onbellek[widget.anahtar]); _al(); yenileyici.addListener(_tazele); }
   @override
   void didUpdateWidget(SonsuzListe<T> o) { super.didUpdateWidget(o); if (o.anahtar != widget.anahtar) { _koy(onbellek[widget.anahtar]); if (_kay.hasClients && _kay.offset > 130) _kay.jumpTo(0); _al(); } }
   @override
-  void dispose() { yenileyici.removeListener(_al); _kay.dispose(); super.dispose(); }
+  void dispose() { yenileyici.removeListener(_tazele); _kay.dispose(); super.dispose(); }
   void _koy(J? v) { if (v == null) return; _ilk = v; _l = (v[widget.alan] as List).cast<T>(); _sonra = v['sonra']; _hata = null; }
-  Future<void> _al() async {
+  void _tazele() => _al(_l?.length ?? 0);
+  // Arka planda tazelenirken inilen yere kadar olan sayfaların hepsi alınır, kişi kaldığı satırda kalır
+  Future<void> _al([int enAz = 0]) async {
     final bu = ++_no, a = widget.anahtar;
-    try { final v = await widget.getir(null); onbellek[a] = v; if (mounted && bu == _no) setState(() => _koy(v)); }
+    try {
+      final v = await widget.getir(null), l = [...(v[widget.alan] as List).cast<T>()];
+      onbellek[a] = v;
+      var sonra = v['sonra'];
+      while (sonra != null && l.length < enAz && mounted && bu == _no) { final d = await widget.getir(sonra); l.addAll((d[widget.alan] as List).cast<T>()); sonra = d['sonra']; }
+      if (mounted && bu == _no) setState(() { _koy(v); _l = l; _sonra = sonra; });
+    }
     on Hata catch (e) { if (mounted && bu == _no) { if (_l == null) { setState(() => _hata = e.mesaj); } else { haber(e.mesaj, kotu: true); } } }
   }
   Future<void> _dip() async {

@@ -27,7 +27,7 @@ class _BasvurularState extends State<Basvurular> {
   void _ac(J b) {
     Widget kisayol(String s, String ad, VoidCallback f) => Expanded(child: Column(children: [Yuvarlak(s, etiket: ad, zemin: soluk, renk: koyuYesil, boy: 54, basinca: f), const SizedBox(height: 7), ExcludeSemantics(child: Text(ad, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(13, w6)))]));
     pencere<void>((p) => SingleChildScrollView(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(p).bottom + 18), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          PencereBasi(b['ad'], alt: '${c(_tur[b['tur']]!)}, ${dilAdlari(b['dil'])}, ${gunSaat(b['tarih'])}', kisi: b['ad']),
+          PencereBasi(b['ad'], alt: '${c(_tur[b['tur']]!)}, ${dilAdlari(b['dil'])}, ${gunSaat(b['tarih'])}', kisi: Yuz(b['ad'], boy: 52, simge: b['tur'] == 'isveren' ? 'firmalar' : null)),
           Padding(padding: const EdgeInsets.fromLTRB(kenar, 2, kenar, 18), child: Row(children: [
             kisayol('telefon', c('Ara'), () => ara(b['telefon'])), kisayol('posta', c('E-posta'), () => postaYaz(b['eposta'])), if (b['cv_adi'] != null) kisayol('dosya', 'CV', () => belgeAc('/basvurular/${b['id']}/cv')),
             for (final d in _durum.keys) if (d != b['durum'] && d != 'yeni') kisayol(d == 'arsiv' ? 'arsiv' : 'tik', d == 'arsiv' ? c('Arşivle') : c('Bakıldı'), () { Navigator.pop(p); _tasi(b, d); }),
@@ -49,6 +49,6 @@ class _BasvurularState extends State<Basvurular> {
         anahtar: 'basvurular$_d$_t', baslik: c('Başvurular'), bos: c('Burada başvuru yok.'), getir: (sonra) => sunucu.al('/basvurular', {'durum': _d, 'tur': _t, 'sonra': sonra}),
         ustCiz: (ilk) { final s = ilk?['sayilar'] as J? ?? {}; return [Bolmeli(secenek: {for (final e in _durum.entries) e.key: '${c(e.value)} ${s[e.key] ?? 0}'}, secili: _d, sec: (k) => setState(() => _d = k)), const SizedBox(height: 12), Haplar(secenek: {'': c('Hepsi'), for (final e in _tur.entries) e.key: c(e.value)}, secili: _t, sec: (k) => setState(() => _t = k)), const SizedBox(height: 8)]; },
         satir: (b) => Kaydir(key: ValueKey(b['id']), eylemler: [('telefon', c('Ara'), orta, () => ara(b['telefon'])), if (b['durum'] != 'bakildi') ('tik', c('Bakıldı'), yesil, () => _tasi(b, 'bakildi')), if (b['durum'] != 'arsiv') ('arsiv', c('Arşivle'), gece, () => _tasi(b, 'arsiv'))],
-            child: Satir(bas: Yuz(b['ad']), baslik: b['ad'], alt: '${c(_tur[b['tur']]!)}\n${b['mesaj']}', altSatir: 2, sag: Text(zaman(b['tarih']), style: tip(13, FontWeight.w400, yaziAcik)), basinca: () => _ac(b))),
+            child: Satir(bas: Yuz(b['ad'], simge: b['tur'] == 'isveren' ? 'firmalar' : null), baslik: b['ad'], alt: '${c(_tur[b['tur']]!)}\n${b['mesaj']}', altSatir: 2, sag: Text(zaman(b['tarih']), style: tip(13, FontWeight.w400, yaziAcik)), basinca: () => _ac(b))),
       );
 }

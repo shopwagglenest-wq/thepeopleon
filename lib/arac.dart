@@ -1,6 +1,7 @@
 // by-code yuEZ
 // Dil, tarih ve küçük yardımcılar. Türkçe metin anahtardır, öbür diller lib/veri içindedir.
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart' show FocusManager;
 import 'veri/adlar.dart';
 import 'veri/dil_de.dart' as de;
 import 'veri/dil_en.dart' as en;
@@ -46,3 +47,6 @@ String buyuk(String s) => dil == 'tr' ? s.replaceAll('i', 'İ').toUpperCase() : 
 String bas(String ad) => buyuk(ad.trim().split(RegExp(r'\s+')).where((s) => s.isNotEmpty).take(2).map((s) => s.substring(0, 1)).join());
 
 void titre() => HapticFeedback.selectionClick();
+
+// Klavyeyi kapatır. Yeni ekran açılmadan önce çağrılır, yoksa dönüşte klavye kendiliğinden geri gelir.
+void odakBirak() => FocusManager.instance.primaryFocus?.unfocus();

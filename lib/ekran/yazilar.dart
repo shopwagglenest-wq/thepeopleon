@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import '../arac.dart';
 import '../oturum.dart';
+import '../parca/butun.dart';
 import '../parca/alan.dart';
 import '../parca/ikon.dart';
 import '../parca/parca.dart';
@@ -20,7 +21,7 @@ bool get _kok => oturum.rol == 'seo';
 class Yazilar extends StatelessWidget {
   const Yazilar({super.key});
   @override
-  Widget build(BuildContext context) => Veriyle(anahtar: 'yazilar', baslik: c('Rehber yazıları'), getir: () => sunucu.al('/seo/yazilar'), ciz: (context, d, yenile) {
+  Widget build(BuildContext context) => Veriyle(anahtar: 'yazilar', baslik: '[[${c('Rehber yazıları')}]]', kose: 28, sol: _kok ? benim() : null, getir: () => sunucu.al('/seo/yazilar'), ciz: (context, d, yenile) {
         final l = (d['liste'] as List).cast<J>(), kapak = (d['kapaklar'] as List).cast<String>();
         return Sayfa(baslik: '[[${c('Rehber yazıları')}]]', kose: 28, sol: _kok ? benim() : null, dipte: _kok ? dipPayi : 40, yenile: yenile, sag: Yuvarlak('arti', etiket: c('Yeni yazı'), zemin: gece, basinca: () => git(Yazi(null, kapak))), icerik: [
           const SliverToBoxAdapter(child: SizedBox(height: 16)), if (l.isEmpty) kutu(Bos(c('Henüz yazı yok. İlk yazıyı yayınlayınca sitede Rehber sayfası açılır.'), simge: 'dosya')),
@@ -34,7 +35,7 @@ class Yazi extends StatelessWidget {
   final int? id;
   final List<String> kapaklar;
   @override
-  Widget build(BuildContext context) => id == null ? _form(const {'dil': 'tr', 'kapak': 'ekip'}) : Veriyle(anahtar: 'yazi$id', baslik: c('Yazı'), getir: () => sunucu.al('/seo/yazilar/$id'), ciz: (_, d, _) => _form(d['yazi']));
+  Widget build(BuildContext context) => id == null ? _form(const {'dil': 'tr', 'kapak': 'ekip'}) : Veriyle(anahtar: 'yazi$id', baslik: c('Yazı'), kose: 28, getir: () => sunucu.al('/seo/yazilar/$id'), ciz: (_, d, _) => _form(d['yazi']));
   Widget _form(J y) => FormSayfasi(
         baslik: id == null ? c('Yeni yazı') : c('Yazıyı düzenle'), alt: y['yayinda'] == true ? c('Yayında') : c('Taslak'), taslak: 'yazi$id',
         alanlar: [
@@ -60,15 +61,15 @@ class _MetinlerState extends State<Metinler> {
         Alan('metin', c('Metin'), tur: 'metin', deger: m['metin'], enCok: 2000), if (RegExp(r'\{\w+\}|\[\[|\|').hasMatch(m['tr'])) Alan('_', c('Çift köşeli parantez içi vurgulu yazılır, | satır başı yapar. Süslü parantezleri olduğu gibi bırakın.'), tur: 'not'), if (m['degisti'] == true) Alan('_i', '${c('İlk hali')}: ${m['asil']}', tur: 'not'),
       ], gonder: (v) async { await sunucu.gonder('/seo/metinler/${m['no']}', {'metin': v['metin'], 'dil': _d}); haber(c('Kaydedildi. Sitede hemen göründü.')); yenileHepsi(); });
   @override
-  Widget build(BuildContext context) => Veriyle(anahtar: 'metinler$_d', baslik: c('Site metinleri'), getir: () async { final r = await Future.wait([sunucu.al('/seo/metinler', {'dil': _d}), sunucu.al('/seo/sayfalar', {'dil': _d})]); return {'metin': r[0]['liste'], 'sayfa': r[1]['liste']}; }, ciz: (context, d, yenile) {
+  Widget build(BuildContext context) => Veriyle(anahtar: 'metinler$_d', baslik: '[[${c('Site metinleri')}]]', kose: 28, sol: _kok ? benim() : null, getir: () async { final r = await Future.wait([sunucu.al('/seo/metinler', {'dil': _d}), sunucu.al('/seo/sayfalar', {'dil': _d})]); return {'metin': r[0]['liste'], 'sayfa': r[1]['liste']}; }, ciz: (context, d, yenile) {
         final k = sade(_ara), l = [for (final m in (d['metin'] as List).cast<J>()) if (k.isEmpty || sade('${m['metin']} ${m['tr']}').contains(k)) m];
         return Sayfa(baslik: '[[${c('Site metinleri')}]]', kose: 28, sol: _kok ? benim() : null, dipte: _kok ? dipPayi : 40, yenile: yenile, icerik: [
           const SliverToBoxAdapter(child: SizedBox(height: 20)), kutu(Haplar(secenek: diller, secili: _d, sec: (x) => setState(() => _d = x))),
           kutu(Bolum(c('Google görünümü'))),
           SliverList.list(children: [for (final s in (d['sayfa'] as List).cast<J>()) Satir(bas: const Yuvarlak('dunya', etiket: '', zemin: soluk, renk: koyuYesil), baslik: c(_sayfa[s['kod']] ?? '${s['kod']}'), alt: s['baslik'], sag: const Ikon('ok', boy: 16, renk: yaziAcik), basinca: () => formAc(baslik: c(_sayfa[s['kod']] ?? '${s['kod']}'), alt: diller[_d], dugme: c('Kaydet'), alanlar: [Alan('baslik', c('Google başlığı'), deger: s['baslik']), Alan('aciklama', c('Google açıklaması'), tur: 'metin', deger: s['aciklama'])], gonder: (v) async { await sunucu.gonder('/seo/sayfalar/${s['kod']}', {...v, 'dil': _d}); haber(c('Kaydedildi. Sitede hemen göründü.')); yenileHepsi(); }))]),
-          kutu(Bolum(c('Metinler'))), kutu(AraKutusu(c('Sitede geçen bir kelime yazın'), (v) => setState(() => _ara = v))), const SliverToBoxAdapter(child: SizedBox(height: 8)),
+          kutu(Bolum(c('Metinler'))), kutu(Butun(child: AraKutusu(c('Sitede geçen bir kelime yazın'), (v) => setState(() => _ara = v)))), const SliverToBoxAdapter(child: SizedBox(height: 8)),
           if (l.isEmpty) kutu(Bos(c('Bu aramaya uyan metin yok.'), simge: 'ara')),
-          SliverList.builder(itemCount: l.length, itemBuilder: (_, i) => Dokun(basinca: () => _duzenle(l[i]), kucul: .99, child: Padding(padding: const EdgeInsets.symmetric(horizontal: kenar, vertical: 11), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(_sade(l[i]['metin']), maxLines: 3, overflow: TextOverflow.ellipsis, style: tip(15.5, w5)), if (_d != 'tr') Text(_sade(l[i]['tr']), maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(13.5, FontWeight.w400, yaziAcik))])), if (l[i]['degisti'] == true) Padding(padding: const EdgeInsets.only(left: 10), child: Etiket(c('Değiştirildi')))])))),
+          SliverList.builder(itemCount: l.length, itemBuilder: (_, i) => Butun(child: Dokun(basinca: () => _duzenle(l[i]), kucul: .99, child: Padding(padding: const EdgeInsets.symmetric(horizontal: kenar, vertical: 11), child: Row(children: [Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(_sade(l[i]['metin']), maxLines: 3, overflow: TextOverflow.ellipsis, style: tip(15.5, w5)), if (_d != 'tr') Text(_sade(l[i]['tr']), maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(13.5, FontWeight.w400, yaziAcik))])), if (l[i]['degisti'] == true) Padding(padding: const EdgeInsets.only(left: 10), child: Etiket(c('Değiştirildi')))]))))),
         ]);
       });
 }

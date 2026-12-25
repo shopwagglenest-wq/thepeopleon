@@ -1,10 +1,12 @@
 // by-code yuEZ
 // Belge çekme: görüntü sürekli ölçülür, net ve aydınlıksa haber verir. Çekilen fotoğraf gönderilmeden önce gösterilir.
 import 'dart:io';
+import 'dart:math' show min;
 import 'package:camera/camera.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../arac.dart';
+import '../parca/kabartma.dart';
 import '../parca/alan.dart';
 import '../parca/damla.dart';
 import '../parca/ikon.dart';
@@ -30,7 +32,8 @@ String okunurMu(Uint8List b, int en, int boy, int satir, [int adim = 1]) {
 }
 
 class Kamera extends StatefulWidget {
-  const Kamera(this.baslik, {super.key});
+  const Kamera(this.baslik, {super.key, this.yuz = false, this.on = false});
+  final bool yuz, on; // yuz: profil fotoğrafı, on: ön kamera
   final String baslik;
   @override
   State<Kamera> createState() => _KameraState();
@@ -59,7 +62,7 @@ class _KameraState extends State<Kamera> with WidgetsBindingObserver {
     try {
       final l = await availableCameras();
       if (l.isEmpty) throw CameraException('yok', '');
-      final k = CameraController(l.firstWhere((x) => x.lensDirection == CameraLensDirection.back, orElse: () => l.first), ResolutionPreset.veryHigh, enableAudio: false, imageFormatGroup: Platform.isIOS ? ImageFormatGroup.bgra8888 : ImageFormatGroup.yuv420);
+      final k = CameraController(l.firstWhere((x) => x.lensDirection == (widget.on ? CameraLensDirection.front : CameraLensDirection.back), orElse: () => l.first), ResolutionPreset.veryHigh, enableAudio: false, imageFormatGroup: Platform.isIOS ? ImageFormatGroup.bgra8888 : ImageFormatGroup.yuv420);
       await k.initialize();
       if (!mounted) { k.dispose(); return; }
       setState(() { _k = k; _sorun = null; _durum = null; });
@@ -72,6 +75,7 @@ class _KameraState extends State<Kamera> with WidgetsBindingObserver {
   }
   // Ölçüm açılamazsa çekim yine çalışır, yalnız uyarı görünmez
   Future<void> _olc() async {
+    if (widget.yuz) return;
     try {
       await _k?.startImageStream((r) {
         final s = DateTime.now();
@@ -93,18 +97,20 @@ class _KameraState extends State<Kamera> with WidgetsBindingObserver {
       final f = await k.takePicture(), b = await f.readAsBytes();
       try { await File(f.path).delete(); } catch (_) { /* geçici dosya */ }
       if (_flas) { _flas = false; await k.setFlashMode(FlashMode.off); }
-      if (mounted) setState(() => _foto = b);
+      if (!mounted) return;
+      if (widget.yuz) { Navigator.pop(context, Dosya('foto.jpg', b)); return; }
+      setState(() => _foto = b);
     } catch (_) { haber(c('Fotoğraf çekilemedi. Tekrar deneyin.'), kotu: true); await _olc(); }
     if (mounted) setState(() => _cekiyor = false);
   }
   Future<void> _tekrar() async { setState(() { _foto = null; _durum = null; }); if (_k == null) { await _ac(); } else { await _olc(); } }
   Future<void> _isik() async { try { await _k?.setFlashMode(_flas ? FlashMode.off : FlashMode.torch); if (mounted) setState(() => _flas = !_flas); } catch (_) { haber(c('Bu telefonda ışık açılamadı.'), kotu: true); } }
-  Future<void> _dosya() async { final d = await dosyaSec(); if (d != null && mounted) Navigator.pop(context, d); }
+  Future<void> _dosya() async { final d = await dosyaSec(galeri: widget.yuz); if (d != null && mounted) Navigator.pop(context, d); }
   void _yardim() => pencere<void>((b) => Padding(padding: EdgeInsets.fromLTRB(kenar, 0, kenar, MediaQuery.paddingOf(b).bottom + 18), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text(c('Belge nasıl çekilir?'), style: tip(22, w7))),
         for (final (i, s) in ['Belgeyi düz ve boş bir yere koyun.', 'Dört köşesi de çerçevenin içinde kalsın.', 'Üstüne gölge ya da parlama düşmesin.', 'Yazılar net okununca çekin.'].indexed)
-          Padding(padding: const EdgeInsets.only(bottom: 14), child: Row(children: [Container(width: 34, height: 34, alignment: Alignment.center, decoration: const BoxDecoration(color: soluk, shape: BoxShape.circle), child: Text('${i + 1}', style: tip(15, w7, koyuYesil))), const SizedBox(width: 13), Expanded(child: Text(c(s), style: tip(15.5)))])),
-        const SizedBox(height: 6), Dugme(c('Tamam'), is_: () => Navigator.pop(b)),
+          Padding(padding: const EdgeInsets.only(bottom: 14), child: Row(children: [Container(width: 34, height: 34, alignment: Alignment.center, decoration: const Kabartma.nane(), child: Text('${i + 1}', style: tip(15, w7, koyuYesil))), const SizedBox(width: 13), Expanded(child: Text(c(s), style: tip(15.5)))])),
+        const SizedBox(height: 6), Dugme(c('Tamam'), simge: 'tik', is_: () => Navigator.pop(b)),
       ])));
 
   Widget _yuvar(String simge, String ad, VoidCallback? f, [bool acikMi = false]) => Dokun(basinca: f, etiket: ad, kucul: .9, child: Container(width: 51, height: 51, alignment: Alignment.center, decoration: BoxDecoration(color: acikMi ? acik : const Color(0xCC2E3832), shape: BoxShape.circle), child: Ikon(simge, boy: 23, renk: acikMi ? yazi : Colors.white)));
@@ -112,7 +118,7 @@ class _KameraState extends State<Kamera> with WidgetsBindingObserver {
   @override
   Widget build(BuildContext context) {
     final pay = MediaQuery.paddingOf(context), k = _k, hazir = k != null && k.value.isInitialized;
-    final (soz, iyi) = switch (_durum) { '' => (c('Net görünüyor, çekebilirsiniz'), true), 'karanlik' => (c('Biraz karanlık, ışığı artırın'), false), 'bulanik' => (c('Net değil, telefonu sabit tutun'), false), _ => (c('Belgeyi çerçeveye yerleştirin'), false) };
+    final (soz, iyi) = switch (_durum) { '' => (c('Net görünüyor, çekebilirsiniz'), true), 'karanlik' => (c('Biraz karanlık, ışığı artırın'), false), 'bulanik' => (c('Net değil, telefonu sabit tutun'), false), _ => (c(widget.yuz ? 'Yüzünüz dairenin ortasında dursun' : 'Belgeyi çerçeveye yerleştirin'), false) };
     return AnnotatedRegion<SystemUiOverlayStyle>(value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: Colors.transparent), child: Scaffold(
       backgroundColor: const Color(0xFF1B211D),
       body: Stack(fit: StackFit.expand, children: [
@@ -120,11 +126,11 @@ class _KameraState extends State<Kamera> with WidgetsBindingObserver {
         if (_foto != null) Padding(padding: EdgeInsets.fromLTRB(16, pay.top + 76, 16, pay.bottom + 160), child: ClipRRect(borderRadius: BorderRadius.circular(22), child: Image.memory(_foto!, fit: BoxFit.contain)))
         else if (hazir) ClipRect(child: FittedBox(fit: BoxFit.cover, child: SizedBox(width: k.value.previewSize!.height, height: k.value.previewSize!.width, child: CameraPreview(k))))
         else Center(child: _sorun == null ? const Damla(renk: acik) : Padding(padding: const EdgeInsets.symmetric(horizontal: 44), child: Column(mainAxisSize: MainAxisSize.min, children: [const Ikon('kamera', boy: 42, renk: acik), const SizedBox(height: 16), Text(_sorun!, textAlign: TextAlign.center, style: tip(16, FontWeight.w400, Colors.white)), const SizedBox(height: 20), SizedBox(width: 220, child: Dugme(c('Dosyadan seç'), simge: 'resim', is_: () { _dosya(); }))]))),
-        if (hazir && _foto == null) IgnorePointer(child: AnimatedBuilder(animation: k, builder: (_, _) => CustomPaint(painter: _Cerceve(pay.top + 86, pay.bottom + 252, iyi ? acik : Colors.white70)))),
+        if (hazir && _foto == null) IgnorePointer(child: AnimatedBuilder(animation: k, builder: (_, _) => CustomPaint(painter: _Cerceve(pay.top + 86, pay.bottom + 252, iyi ? acik : Colors.white70, widget.yuz)))),
         Positioned(top: pay.top + 10, left: kenar, right: kenar, child: Row(children: [
           _yuvar('kapat', c('Kapat'), () => Navigator.pop(context)),
           Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 10), child: Text(widget.baslik, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(17, w6, Colors.white)))),
-          hazir && _foto == null ? _yuvar('flas', c('Işık'), _isik, _flas) : const SizedBox(width: 51),
+          hazir && _foto == null && !widget.on ? _yuvar('flas', c('Işık'), _isik, _flas) : const SizedBox(width: 51),
         ])),
         if (_foto != null) Positioned(left: kenar, right: kenar, bottom: pay.bottom + 20, child: Column(children: [
           Dugme(c('Bu fotoğrafı kullan'), simge: 'tik', is_: () => Navigator.pop(context, Dosya('belge.jpg', _foto!))), const SizedBox(height: 10),
@@ -136,7 +142,7 @@ class _KameraState extends State<Kamera> with WidgetsBindingObserver {
           Row(mainAxisAlignment: MainAxisAlignment.spaceEvenly, children: [
             _yuvar('resim', c('Dosyadan seç'), _dosya),
             Dokun(basinca: hazir ? _cek : null, etiket: c('Fotoğraf çek'), kucul: .92, child: Container(width: 82, height: 82, padding: const EdgeInsets.all(5), decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 4)), child: AnimatedContainer(duration: const Duration(milliseconds: 160), margin: EdgeInsets.all(_cekiyor ? 8 : 0), decoration: BoxDecoration(color: hazir ? kum : Colors.white38, shape: BoxShape.circle)))),
-            _yuvar('soru', c('Yardım'), _yardim),
+            widget.yuz ? const SizedBox(width: 51) : _yuvar('soru', c('Yardım'), _yardim),
           ]),
         ])),
       ]),
@@ -146,12 +152,14 @@ class _KameraState extends State<Kamera> with WidgetsBindingObserver {
 
 // Dört köşe
 class _Cerceve extends CustomPainter {
-  _Cerceve(this.ust, this.alt, this.renk);
+  _Cerceve(this.ust, this.alt, this.renk, this.daire);
+  final bool daire;
   final double ust, alt;
   final Color renk;
   @override
   void paint(Canvas t, Size s) {
     final k = Rect.fromLTRB(34, ust, s.width - 34, s.height - alt), b = Paint()..style = PaintingStyle.stroke..strokeWidth = 4..color = renk;
+    if (daire) { t.drawCircle(k.center, min(k.width, k.height) / 2, b); return; }
     const u = 42.0, r = 24.0;
     for (final (x, y, a, c) in [(k.left, k.top, 1, 1), (k.right, k.top, -1, 1), (k.left, k.bottom, 1, -1), (k.right, k.bottom, -1, -1)]) {
       t.drawPath(Path()..moveTo(x, y + u * c)..lineTo(x, y + r * c)..quadraticBezierTo(x, y, x + r * a, y)..lineTo(x + u * a, y), b);

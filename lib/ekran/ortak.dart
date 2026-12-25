@@ -7,6 +7,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../arac.dart';
 import '../oturum.dart';
+import '../parca/butun.dart';
 import '../parca/alan.dart';
 import '../parca/ikon.dart';
 import '../parca/kabartma.dart';
@@ -19,6 +20,9 @@ import 'sohbet.dart';
 
 const asamaIkon = {'basvuru': 'basvurular', 'mulakat': 'gorusme', 'otel': 'firmalar', 'evrak': 'belgeler', 'vize': 'vize', 'bakanlik': 'banka', 'izin': 'muhur', 'ret': 'ret', 'ucus': 'ucak', 'cikti': 'cik'};
 
+// Dar yerlerde görünen kısa adım adları
+const asamaKisa = {'basvuru': 'Başvuru', 'mulakat': 'Mülakat', 'otel': 'Otel Onayı', 'evrak': 'Evrak', 'vize': 'Vize', 'bakanlik': 'Bakanlık', 'izin': 'İzin', 'ret': 'Ret', 'ucus': 'Uçuş', 'cikti': 'Ayrıldı'};
+
 // Sırası gelen iş, herkesin kendi rolüne göre
 String yapilacak(J a) {
   final s = a['asama'];
@@ -29,7 +33,7 @@ String yapilacak(J a) {
   });
 }
 String gunYazi(int n) => n <= 0 ? c('Bugün') : c('{n} gün', {'n': n});
-Widget gunEtiketi(J a) { final n = kacGun(a['guncel']); return Etiket(gunYazi(n), tur: n >= 3 ? 'sari' : ''); }
+Widget gunEtiketi(J a) { final n = kacGun(a['guncel']); return Etiket(gunYazi(n), enAz: 70, tur: n >= 3 ? 'sari' : ''); }
 String isYeri(J a) => '${c(a['pozisyon'])}, ${ulke(a['ulke'])}';
 
 List<(String kod, String ad, String hal)> adimlar(J a) {
@@ -50,7 +54,7 @@ class AdaySatiri extends StatelessWidget {
           ('mesajlar', c('Mesaj'), yesil, () => dene(() => mesajYaz(a))),
           if (oturum.admin) ('cop', c('Sil'), kirmizi, () => adaySil(a)),
         ],
-        child: Satir(bas: Yuz(a['ad']), baslik: a['ad'], alt: isle ? yapilacak(a) : isYeri(a), sag: isle ? gunEtiketi(a) : Etiket(oturum.etiket(a['asama']), tur: ['ret', 'cikti'].contains(a['asama']) ? 'kotu' : a['asama'] == 'bakanlik' ? 'sari' : ''), basinca: () => git(AdayEkrani(a['id'], a))),
+        child: Satir(bas: Yuz.k(a), baslik: a['ad'], altSatir: 2, alt: isle ? yapilacak(a) : isYeri(a), sag: isle ? gunEtiketi(a) : Etiket(c(asamaKisa[a['asama']]!), enAz: 88, tur: ['ret', 'cikti'].contains(a['asama']) ? 'kotu' : a['asama'] == 'bakanlik' ? 'sari' : ''), basinca: () => git(AdayEkrani(a['id'], a))),
       );
 }
 
@@ -99,18 +103,18 @@ Future<void> linkGoster(String yol, {String? baslik, String? aciklama}) async {
 
 // Bilgi satırları
 class Bilgiler extends StatelessWidget {
-  const Bilgiler(this.l, {super.key, this.yuksek = false});
-  final bool yuksek;
+  const Bilgiler(this.l, {super.key});
   final List<(String, String?)> l;
   @override
   Widget build(BuildContext context) {
     final d = [for (final x in l) if ((x.$2 ?? '').isNotEmpty) x];
     const ic = EdgeInsets.symmetric(horizontal: 18, vertical: 6);
-    final satirlar = Column(children: [for (final (i, (k, v)) in d.indexed) Container(
+    final satirlar = Column(children: [for (final (i, (k, v)) in d.indexed) Butun(child: Container(
           padding: const EdgeInsets.symmetric(vertical: 13), decoration: BoxDecoration(border: i == 0 ? null : const Border(top: BorderSide(color: Color(0xFFF0ECE2)))),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 4, child: Kelimeli(k, stil: tip(14.5, FontWeight.w400, yaziAcik))), const SizedBox(width: 12), Expanded(flex: 6, child: Text(v!, textAlign: TextAlign.right, style: tip(15, w5)))]),
-        )]);
-    return yuksek ? Padding(padding: const EdgeInsets.fromLTRB(kenar, 0, kenar, 12), child: YuksekKart(ic: ic, child: satirlar)) : Kart(ic: ic, child: satirlar);
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(flex: 4, child: Kelimeli(k, stil: tip(14.5, FontWeight.w400, yaziAcik))), const SizedBox(width: 12), Expanded(flex: 6, child: v!.contains('@') || v.startsWith('+') // e-posta ve telefon bölünmez
+              ? Align(alignment: Alignment.centerRight, child: FittedBox(fit: BoxFit.scaleDown, child: Text(v, maxLines: 1, style: tip(15, w5)))) : Text(v, textAlign: TextAlign.right, style: tip(15, w5)))]),
+        ))]);
+    return Kart(ic: ic, child: satirlar);
   }
 }
 
@@ -118,19 +122,30 @@ class Gecmis extends StatelessWidget {
   const Gecmis(this.l, {super.key});
   final List<(String baslik, String? metin, String alt)> l;
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: kenar), child: Column(children: [for (final (i, (b, m, a)) in l.indexed) IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        SizedBox(width: 16, child: Column(children: [const SizedBox(height: 6), Container(width: 10, height: 10, decoration: const BoxDecoration(color: orta, shape: BoxShape.circle)), if (i < l.length - 1) Expanded(child: Container(width: 2, margin: const EdgeInsets.only(top: 4), color: const Color(0xFFDDE3DA)))])),
-        const SizedBox(width: 14),
-        Expanded(child: Padding(padding: const EdgeInsets.only(bottom: 18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(b, style: tip(15, w6)), if ((m ?? '').isNotEmpty) Text(m!, style: tip(14.5)), Text(a, style: tip(13, FontWeight.w400, yaziAcik))]))),
-      ]))]));
+  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: kenar), child: Container(
+        padding: const EdgeInsets.fromLTRB(18, 20, 18, 4), decoration: Kabartma.kart(),
+        child: Column(children: [for (final (i, (b, m, a)) in l.indexed) Butun(child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          // Çizgi yuvarlakların altından kesilmeden geçer, en yeni kayıt dolu yeşildir
+          SizedBox(width: 28, child: Stack(alignment: Alignment.topCenter, children: [
+            if (i < l.length - 1) Positioned(top: 14, bottom: 0, child: Container(width: 3, color: acik)),
+            if (i > 0) Positioned(top: 0, height: 14, child: Container(width: 3, color: acik)),
+            Container(width: 28, height: 28, alignment: Alignment.center, decoration: i == 0 ? Kabartma.renk(yesil, golgeli: false) : const Kabartma.nane(), child: Container(width: 9, height: 9, decoration: BoxDecoration(color: i == 0 ? Colors.white : koyuYesil, shape: BoxShape.circle))),
+          ])),
+          const SizedBox(width: 14),
+          Expanded(child: Padding(padding: const EdgeInsets.only(top: 3, bottom: 18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(b, style: tip(15.5, w6)), if ((m ?? '').isNotEmpty) Text(m!, style: tip(14.5)), const SizedBox(height: 2), Text(a, style: tip(13.5, FontWeight.w400, yaziAcik))]))),
+        ])))]),
+      ));
 }
 
 class Halka extends StatelessWidget {
-  const Halka(this.n, this.tam, {super.key});
+  const Halka(this.n, this.tam, {super.key, this.simge});
   final int n, tam;
+  final String? simge; // boşsa ortada gün sayısı yazar
   @override
   Widget build(BuildContext context) => SizedBox(width: 50, height: 50, child: Stack(fit: StackFit.expand, children: [
-        CircularProgressIndicator(value: (n / tam).clamp(0, 1), strokeWidth: 4.5, strokeCap: StrokeCap.round, color: n >= tam ? altin : yesil, backgroundColor: const Color(0xFFE2E8E0)), Center(child: Text('$n', style: tip(15, w7))),
+        const Padding(padding: EdgeInsets.all(4), child: DecoratedBox(decoration: Kabartma.cam())),
+        TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: (n / tam).clamp(0.0, 1.0)), duration: const Duration(milliseconds: 900), curve: egri, builder: (_, t, _) => CircularProgressIndicator(value: t, strokeWidth: 4.5, strokeCap: StrokeCap.round, color: n >= tam ? altin : yesil, backgroundColor: const Color(0xFFC5D9C9))),
+        Center(child: simge != null ? Ikon(simge!, boy: 21, renk: koyuYesil) : Text('$n', textScaler: TextScaler.noScaling, style: tip(15, w7))),
       ]));
 }
 

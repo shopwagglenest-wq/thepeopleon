@@ -205,9 +205,9 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
                   _parca('eposta', 1, _alan('eposta', c('E-posta'), 'posta', tur: TextInputType.emailAddress, dolgu: const [AutofillHints.username, AutofillHints.email], son: !b.alan.contains('sifre'))),
                   _parca('sifre', 2, _alan('sifre', _ad == 'belirle' ? c('Şifre, en az 10 karakter') : c('Şifre'), 'kilit', dolgu: [_ad == 'belirle' ? AutofillHints.newPassword : AutofillHints.password], son: true)),
                   _parca('kod', 2, _alan('kod', c('6 haneli kod'), 'kalkan', tur: TextInputType.number, dolgu: const [AutofillHints.oneTimeCode], son: true)),
-                  _parca('unuttum', 3, Transform.translate(offset: const Offset(0, -3), child: Row(children: [
+                  _parca('unuttum', 3, Transform.translate(offset: const Offset(0, -3), child: Row(mainAxisAlignment: tanidik ? MainAxisAlignment.spaceBetween : MainAxisAlignment.end, children: [
                     if (tanidik) Flexible(child: _bag(c('Ben değilim'), () { setState(() { _k['eposta']!.clear(); _k['sifre']!.clear(); }); oturum.unut().then((_) { if (mounted) setState(() {}); }); })),
-                    const Spacer(), Flexible(flex: 3, child: Align(alignment: Alignment.centerRight, child: _bag(c('Şifremi unuttum'), () => _git('sifre')))),
+                    Flexible(child: _bag(c('Şifremi unuttum'), () => _git('sifre'))),
                   ]))),
                   _parca('kvkk', 3, Padding(padding: const EdgeInsets.only(bottom: 10), child: Isaret(metin: c('Kişisel verilerimin işe yerleştirme amacıyla işlenmesini onaylıyorum.'), acik: _kvkk, hata: _hata['kvkk'], degis: (v) => setState(() { _kvkk = v; _hata = {..._hata}..remove('kvkk'); }), bag: c('Aydınlatma metni'), baginca: () => launchUrl(Uri.parse('$adres${kvkkYolu[dil]}'), mode: LaunchMode.externalApplication)))),
                   Uyari(_uyari),
@@ -264,8 +264,8 @@ class _Gonderildi extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(top: 28, bottom: 30), child: Column(children: [
         TweenAnimationBuilder<double>(tween: Tween(begin: .7, end: 1), duration: const Duration(milliseconds: 620), curve: Curves.easeOutBack, builder: (_, t, w) => Transform.scale(scale: t, child: w), child: SizedBox(width: 144, height: 144, child: Stack(children: [
-          Container(alignment: Alignment.center, decoration: const Kabartma.beyaz(golge: BoxShadow(color: Color(0x26304236), blurRadius: 26, offset: Offset(0, 12))), child: const Ikon('posta', boy: 74, cift: true)),
-          Positioned(right: 2, bottom: 6, child: Container(width: 43, height: 43, alignment: Alignment.center, decoration: BoxDecoration(color: yesil, shape: BoxShape.circle, border: Border.all(color: kum, width: 3.5)), child: const Ikon('tik', boy: 19, renk: Colors.white))),
+          Container(alignment: Alignment.center, decoration: const Kabartma(ust: Color(0xFFFBFDFA), alt: Color(0xFFCFE3D2), isik: Colors.white, kenar: Color(0xE6FFFFFF), kalin: 2.5, golge: BoxShadow(color: Color(0x33304236), blurRadius: 26, offset: Offset(0, 12))), child: const Ikon('posta', boy: 58, renk: koyuYesil)),
+          Positioned(right: 0, bottom: 4, child: Container(width: 44, height: 44, alignment: Alignment.center, decoration: const Kabartma(ust: Color(0xFFE6F1E7), alt: Color(0xFFA9CBAF), isik: Colors.white, kenar: Colors.white, kalin: 2.5, golge: BoxShadow(color: Color(0x33304236), blurRadius: 10, offset: Offset(0, 4))), child: const TikCiz(boy: 22, bekle: .45))),
         ]))),
         const SizedBox(height: 22),
         Text(adres, textAlign: TextAlign.center, style: tip(18.5, w7)),
