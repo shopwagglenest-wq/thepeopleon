@@ -134,7 +134,7 @@ class _KameraState extends State<Kamera> with WidgetsBindingObserver {
         ])),
         if (_foto != null) Positioned(left: kenar, right: kenar, bottom: pay.bottom + 20, child: Column(children: [
           Dugme(c('Bu fotoğrafı kullan'), simge: 'tik', is_: () => Navigator.pop(context, Dosya('belge.jpg', _foto!))), const SizedBox(height: 10),
-          Dugme(c('Tekrar çek'), renk: geceAcik, is_: _tekrar),
+          Dugme(c('Tekrar çek'), simge: 'kamera', renk: geceAcik, is_: _tekrar),
         ]))
         else if (_sorun == null) Positioned(left: 0, right: 0, bottom: pay.bottom + 34, child: Column(children: [
           AnimatedContainer(duration: const Duration(milliseconds: 220), margin: const EdgeInsets.symmetric(horizontal: 24), padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11), decoration: BoxDecoration(color: iyi ? acik : const Color(0xE6F6F3EC), borderRadius: BorderRadius.circular(30)), child: Semantics(liveRegion: true, child: Row(mainAxisSize: MainAxisSize.min, children: [Ikon(iyi ? 'onay' : 'arama', boy: 21), const SizedBox(width: 10), Flexible(child: Text(soz, style: tip(15, w6)))]))),

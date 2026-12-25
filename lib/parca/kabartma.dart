@@ -2,6 +2,7 @@
 // Uygulamanın yüzeyleri: hafif kabarık, üstten ışık alan cam. Düğme, alan, kart ve menü hep buradan boyanır.
 import 'package:flutter/material.dart';
 import '../tema.dart';
+import 'butun.dart';
 
 class Kabartma extends Decoration {
   const Kabartma({required this.ust, required this.alt, required this.isik, this.kenar = const Color(0x00FFFFFF), this.r = 100, this.kalin = 1.4, this.golge = const BoxShadow(color: Color(0x1F2B3A30), blurRadius: 16, offset: Offset(0, 7)), this.dip});
@@ -67,10 +68,8 @@ class _YuksekState extends State<YuksekKart> {
     final sure = Duration(milliseconds: _basili ? 110 : 260);
     return Semantics(button: widget.basinca != null ? true : null, child: GestureDetector(
       onTap: widget.basinca, onTapDown: (_) => _bas(true), onTapUp: (_) => _bas(false), onTapCancel: () => _bas(false),
-      child: AnimatedScale(scale: _basili ? .982 : 1, duration: sure, curve: Curves.easeOut, child: AnimatedContainer(
-        duration: sure, curve: Curves.easeOut, width: double.infinity, padding: widget.ic,
-        decoration: Kabartma.kart(renk: widget.renk, r: widget.r, basili: _basili),
-        child: widget.child,
+      child: AnimatedScale(scale: _basili ? .982 : 1, duration: sure, curve: Curves.easeOut, child: KartZemin(
+        sure: sure, ic: widget.ic, zemin: Kabartma.kart(renk: widget.renk, r: widget.r, basili: _basili), child: widget.child,
       )),
     ));
   }

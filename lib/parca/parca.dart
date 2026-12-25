@@ -41,26 +41,40 @@ class _DokunState extends State<Dokun> {
       );
 }
 
-// Ana düğme. İş sürerken ortaya doğru daralır ve damlalar döner.
+// Ana düğme. Soldaki cam yuvarlak dokununca ya da çekince sürgü gibi sağa kayar, iş sürerse düğme ortaya daralır ve damlalar döner.
 class Dugme extends StatefulWidget {
-  const Dugme(this.yazisi, {super.key, required this.is_, this.simge, this.renk = yesil, this.yaziRengi = Colors.white, this.boy = 54, this.enAz = 0, this.ok = false});
+  const Dugme(this.yazisi, {super.key, required this.is_, this.simge, this.renk = yesil, this.yaziRengi = Colors.white, this.boy = 56, this.enAz = 0});
   final String yazisi;
   final FutureOr<void> Function()? is_;
   final String? simge;
   final Color renk, yaziRengi;
   final double boy;
-  final bool ok; // sağda ileri dairesi
   final int enAz; // bekleme en az bu kadar ms sürer, hareket yarım kalmaz
   @override
   State<Dugme> createState() => DugmeState();
 }
 
-class DugmeState extends State<Dugme> {
-  bool _suruyor = false;
+class DugmeState extends State<Dugme> with SingleTickerProviderStateMixin {
+  late final _an = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
+  static const _pay = 7.0;
+  bool _suruyor = false, _gidiyor = false, _surgulu = true;
+  @override
+  void dispose() { _an.dispose(); super.dispose(); }
   Future<void> calis() async {
-    if (_suruyor || widget.is_ == null) return;
-    final sonuc = widget.is_!();
-    if (sonuc is! Future<void>) return;
+    if (_gidiyor || widget.is_ == null) return;
+    _gidiyor = true;
+    titre();
+    if (_surgulu) await _an.animateTo(1, curve: egri);
+    if (!mounted) return;
+    try {
+      final sonuc = widget.is_!();
+      if (sonuc is Future<void>) { await _bekle(sonuc); } else if (_surgulu) { await Future<void>.delayed(const Duration(milliseconds: 420)); } // açılan sayfa üstünü örter
+    } finally {
+      _gidiyor = false;
+      if (mounted) _an.animateBack(0, curve: egri);
+    }
+  }
+  Future<void> _bekle(Future<void> sonuc) async {
     final bekle = Timer(Duration(milliseconds: widget.enAz > 0 ? 0 : 160), () { if (mounted) setState(() => _suruyor = true); }), basla = DateTime.now();
     try { await sonuc; } finally {
       final kalan = widget.enAz - DateTime.now().difference(basla).inMilliseconds;
@@ -71,23 +85,33 @@ class DugmeState extends State<Dugme> {
   }
   @override
   Widget build(BuildContext context) => LayoutBuilder(builder: (context, k) {
-        // Yeşil düğmede simge sağdaki cam yuvarlakta durur, dar düğmede yer kalmadığı için gösterilmez
-        final sag = widget.ok || (k.maxWidth >= 225 && (widget.simge != null || widget.renk == yesil)), d = widget.boy - 14, dar = k.maxWidth < 300;
-        final acikZemin = widget.renk.computeLuminance() > .4;
-        return Dokun(
-          basinca: _suruyor || widget.is_ == null ? null : calis, etiket: widget.yazisi,
-          child: Center(heightFactor: 1, child: AnimatedContainer(
-            duration: const Duration(milliseconds: 380), curve: egri, height: widget.boy, width: _suruyor ? 92 : k.maxWidth, alignment: Alignment.center,
-            decoration: Kabartma.renk(widget.is_ == null ? Color.lerp(widget.renk, soluk, .55)! : widget.renk),
-            child: AnimatedSwitcher(
-              duration: const Duration(milliseconds: 180),
-              child: _suruyor ? Damla(renk: widget.yaziRengi)
-                  : Stack(alignment: Alignment.center, children: [
-                    if (sag) Align(alignment: Alignment.centerRight, child: Container(width: d, height: d, margin: const EdgeInsets.only(right: 7), alignment: Alignment.center, decoration: acikZemin ? const Kabartma.nane() : const Kabartma(ust: Color(0x4DFFFFFF), alt: Color(0x2BFFFFFF), isik: Color(0x80FFFFFF), kenar: Color(0x40FFFFFF), kalin: 1.3, golge: null), child: Ikon(widget.simge ?? 'ok', boy: widget.simge == null ? 18 : d * .52, renk: acikZemin ? koyuYesil : widget.yaziRengi))),
-                    Padding(padding: sag ? EdgeInsets.only(left: dar ? 18 : widget.boy, right: dar ? d + 14 : widget.boy) : const EdgeInsets.symmetric(horizontal: 14), child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.yazisi, maxLines: 1, style: tip(16.5, w7, widget.yaziRengi)))),
-                  ]),
-            ),
-          )),
+        // Yan yana duran dar düğmede sürgüye yer yoktur, yalnız yazı kalır
+        _surgulu = k.maxWidth >= 200;
+        final top = widget.boy - 2 * _pay, yol = k.maxWidth - top - 2 * _pay, dar = k.maxWidth < 300, kapali = widget.is_ == null, kotu = widget.yaziRengi == kirmizi;
+        final acikZemin = widget.renk.computeLuminance() > .4, simge = widget.simge ?? 'ok';
+        return GestureDetector(
+          onHorizontalDragUpdate: !_surgulu || kapali ? null : (d) { if (!_gidiyor) _an.value += d.primaryDelta! / yol; },
+          onHorizontalDragEnd: !_surgulu || kapali ? null : (d) { if (_gidiyor) return; _an.value > .35 || (d.primaryVelocity ?? 0) > 500 ? calis() : _an.animateBack(0, curve: egri); },
+          child: Dokun(
+            basinca: _suruyor || kapali ? null : calis, etiket: widget.yazisi,
+            child: Center(heightFactor: 1, child: AnimatedContainer(
+              duration: const Duration(milliseconds: 380), curve: egri, height: widget.boy, width: _suruyor ? 92 : k.maxWidth, alignment: Alignment.center,
+              decoration: Kabartma.renk(kapali ? Color.lerp(widget.renk, soluk, .55)! : widget.renk),
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 180),
+                child: _suruyor ? Damla(renk: widget.yaziRengi)
+                    : !_surgulu ? Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.yazisi, maxLines: 1, style: tip(16.5, w7, widget.yaziRengi))))
+                    : AnimatedBuilder(animation: _an, builder: (_, _) {
+                        final t = _an.value;
+                        return Stack(children: [
+                          Positioned(left: _pay, top: _pay, height: top, width: top + yol * t, child: DecoratedBox(decoration: BoxDecoration(color: Colors.white.withValues(alpha: (acikZemin ? .5 : .2) * t), borderRadius: BorderRadius.circular(top / 2)))),
+                          Positioned.fill(left: _pay + top + (dar ? 8 : 10), right: dar ? 16 : _pay + top + 10, child: Opacity(opacity: (1 - t * 1.8).clamp(0.0, 1.0), child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.yazisi, maxLines: 1, style: tip(16.5, w7, widget.yaziRengi)))))),
+                          Positioned(left: _pay + yol * t, top: _pay, width: top, height: top, child: DecoratedBox(decoration: kotu ? const Kabartma.beyaz() : const Kabartma.nane(), child: Center(child: Ikon(simge, boy: top * (simge == 'ok' ? .42 : .5), renk: kotu ? kirmizi : koyuYesil)))),
+                        ]);
+                      }),
+              ),
+            )),
+          ),
         );
       });
 }
@@ -224,7 +248,7 @@ class SatirKarti extends StatelessWidget {
   const SatirKarti(this.satirlar, {super.key});
   final List<Widget> satirlar;
   @override
-  Widget build(BuildContext context) => Butun(child: Container(margin: const EdgeInsets.fromLTRB(kenar, 0, kenar, 8), padding: const EdgeInsets.symmetric(vertical: 8), decoration: Kabartma.kart(), child: Column(children: satirlar)));
+  Widget build(BuildContext context) => Butun(child: Padding(padding: const EdgeInsets.fromLTRB(kenar, 0, kenar, 8), child: YuksekKart(ic: const EdgeInsets.symmetric(vertical: 8), child: Column(children: satirlar))));
 }
 
 class Bos extends StatelessWidget {

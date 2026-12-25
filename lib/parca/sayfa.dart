@@ -41,6 +41,7 @@ class _SayfaState extends State<Sayfa> with SingleTickerProviderStateMixin {
   // Satırların yeri kaydırınca, içerik değişince ve arada bir yeniden ölçülür
   final _kok = GlobalKey();
   final _olc = ValueNotifier(0);
+  final _bloklar = <ButunState>{};
   bool _sirada = false;
   double _sonOlcum = 0;
   void _olcSonra() {
@@ -113,7 +114,7 @@ class _SayfaState extends State<Sayfa> with SingleTickerProviderStateMixin {
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light.copyWith(statusBarColor: Colors.transparent, systemNavigationBarColor: Colors.transparent, systemNavigationBarIconBrightness: Brightness.dark),
       child: Scaffold(
-        body: ButunSinir(kok: _kok, alt: g.height - altPay, enBoy: g.height * .24, olc: _olc, child: Stack(key: _kok, children: [
+        body: ButunSinir(kok: _kok, ust: cubuk, alt: g.height - altPay, enBoy: g.height * .24, olc: _olc, bloklar: _bloklar, child: Stack(key: _kok, children: [
           Positioned(top: 0, left: 0, right: 0, height: g.height, child: const Zemin()),
           Positioned.fill(child: RepaintBoundary(child: CustomPaint(painter: _Zemin(_kay, () => _yer, cubuk, boy + (_yenileniyor ? 46 : 0) + widget.tasma, yol, widget.dalga, widget.kose, false)))),
           Positioned.fill(child: NotificationListener<ScrollNotification>(

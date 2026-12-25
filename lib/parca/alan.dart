@@ -344,7 +344,7 @@ class _FormPencereState extends State<_FormPencere> {
             if (widget.metin != null) Padding(padding: const EdgeInsets.only(bottom: 18), child: Text(widget.metin!, style: tip(15.5, FontWeight.w400, yaziAcik))),
             Form_(alanlar: widget.alanlar, deger: _v, hata: _hata, degisti: () { if (_hata.isNotEmpty) setState(() => _hata = eksikler(widget.alanlar, _v)); }),
             Uyari(_uyari), const SizedBox(height: 6),
-            Dugme(widget.dugme, renk: widget.olumsuz ? kirmizi : yesil, is_: _gonder),
+            Dugme(widget.dugme, simge: widget.olumsuz ? 'kapat' : null, renk: widget.olumsuz ? kirmizi : yesil, is_: _gonder),
           ])),
         ]),
       );

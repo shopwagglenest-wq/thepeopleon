@@ -45,12 +45,13 @@ class Baslik {
 const firca_ = Color(0xFFECE4CF);
 
 class Firca extends StatelessWidget {
-  const Firca(this.metin, {super.key, required this.boy});
+  const Firca(this.metin, {super.key, required this.boy, this.ortada = false});
+  final bool ortada;
   final String metin;
   final double boy;
   @override
   Widget build(BuildContext context) {
-    final b = Baslik(metin, boy, olcek: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15));
+    final b = Baslik(metin, boy, olcek: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15), ortada: ortada);
     // Sığmayan başlık, saçak payıyla birlikte küçülür
     return Semantics(header: true, label: b.metin, child: LayoutBuilder(builder: (context, k) { final o = min(1.0, k.maxWidth / (b.en + boy * .6)); return CustomPaint(size: Size(b.en * o, b.yukseklik * o), painter: _Boya(b, o)); }));
   }

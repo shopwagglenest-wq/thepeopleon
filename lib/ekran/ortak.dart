@@ -97,7 +97,7 @@ Future<void> linkGoster(String yol, {String? baslik, String? aciklama}) async {
         Text(aciklama ?? c('Bu bağlantıyı kişiye siz iletin. 7 gün geçerlidir ve bir kez kullanılır.'), style: tip(15, FontWeight.w400, yaziAcik)),
         Container(margin: const EdgeInsets.symmetric(vertical: 16), padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)), child: Text(tam, maxLines: 3, overflow: TextOverflow.ellipsis, style: tip(14, w5))),
         Dugme(c('Paylaş'), simge: 'gonder', is_: () async { await SharePlus.instance.share(ShareParams(text: tam)); }), const SizedBox(height: 10),
-        Dugme(c('Bağlantıyı kopyala'), renk: bej, yaziRengi: yazi, is_: () async { await Clipboard.setData(ClipboardData(text: tam)); haber(c('Bağlantı kopyalandı.')); }),
+        Dugme(c('Bağlantıyı kopyala'), simge: 'baglanti', renk: bej, yaziRengi: yazi, is_: () async { await Clipboard.setData(ClipboardData(text: tam)); haber(c('Bağlantı kopyalandı.')); }),
       ])));
 }
 
@@ -122,8 +122,7 @@ class Gecmis extends StatelessWidget {
   const Gecmis(this.l, {super.key});
   final List<(String baslik, String? metin, String alt)> l;
   @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.symmetric(horizontal: kenar), child: Container(
-        padding: const EdgeInsets.fromLTRB(18, 20, 18, 4), decoration: Kabartma.kart(),
+  Widget build(BuildContext context) => Kart(ic: const EdgeInsets.fromLTRB(18, 20, 18, 4),
         child: Column(children: [for (final (i, (b, m, a)) in l.indexed) Butun(child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           // Çizgi yuvarlakların altından kesilmeden geçer, en yeni kayıt dolu yeşildir
           SizedBox(width: 28, child: Stack(alignment: Alignment.topCenter, children: [
@@ -134,7 +133,7 @@ class Gecmis extends StatelessWidget {
           const SizedBox(width: 14),
           Expanded(child: Padding(padding: const EdgeInsets.only(top: 3, bottom: 18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(b, style: tip(15.5, w6)), if ((m ?? '').isNotEmpty) Text(m!, style: tip(14.5)), const SizedBox(height: 2), Text(a, style: tip(13.5, FontWeight.w400, yaziAcik))]))),
         ])))]),
-      ));
+      );
 }
 
 class Halka extends StatelessWidget {

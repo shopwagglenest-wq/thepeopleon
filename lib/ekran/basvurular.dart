@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import '../arac.dart';
 import '../parca/alan.dart';
+import '../parca/butun.dart';
 import '../parca/parca.dart';
 import '../parca/sayfa.dart';
 import '../sunucu.dart';
@@ -25,21 +26,21 @@ class _BasvurularState extends State<Basvurular> {
   Future<void> _tasi(J b, String d) => dene(() async { await sunucu.gonder('/basvurular/${b['id']}/durum', {'durum': d}); yenileHepsi(); }, d == 'arsiv' ? 'Arşivlendi' : 'Taşındı');
 
   void _ac(J b) {
-    Widget kisayol(String s, String ad, VoidCallback f) => Expanded(child: Column(children: [Yuvarlak(s, etiket: ad, zemin: soluk, renk: koyuYesil, boy: 54, basinca: f), const SizedBox(height: 7), ExcludeSemantics(child: Text(ad, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(13, w6)))]));
-    pencere<void>((p) => SingleChildScrollView(padding: EdgeInsets.only(bottom: MediaQuery.paddingOf(p).bottom + 18), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+    Widget kisayol(String s, String ad, VoidCallback f) => Expanded(child: Column(children: [Yuvarlak(s, etiket: ad, zemin: acik, renk: koyuYesil, boy: 50, basinca: f), const SizedBox(height: 8), ExcludeSemantics(child: Text(ad, maxLines: 1, textAlign: TextAlign.center, overflow: TextOverflow.ellipsis, style: tip(13, w6)))]));
+    pencere<void>((p) => ButunAlan(alt: MediaQuery.paddingOf(p).bottom + 18, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           PencereBasi(b['ad'], alt: '${c(_tur[b['tur']]!)}, ${dilAdlari(b['dil'])}, ${gunSaat(b['tarih'])}', kisi: Yuz(b['ad'], boy: 52, simge: b['tur'] == 'isveren' ? 'firmalar' : null)),
-          Padding(padding: const EdgeInsets.fromLTRB(kenar, 2, kenar, 18), child: Row(children: [
+          Kart(ic: const EdgeInsets.fromLTRB(6, 16, 6, 14), child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             kisayol('telefon', c('Ara'), () => ara(b['telefon'])), kisayol('posta', c('E-posta'), () => postaYaz(b['eposta'])), if (b['cv_adi'] != null) kisayol('dosya', 'CV', () => belgeAc('/basvurular/${b['id']}/cv')),
             for (final d in _durum.keys) if (d != b['durum'] && d != 'yeni') kisayol(d == 'arsiv' ? 'arsiv' : 'tik', d == 'arsiv' ? c('Arşivle') : c('Bakıldı'), () { Navigator.pop(p); _tasi(b, d); }),
           ])),
           Kart(child: Text('${b['mesaj']}', style: tip(16, FontWeight.w400, yazi, 1.5))),
           Bilgiler([(c('Telefon'), b['telefon']), (c('E-posta'), b['eposta'])]),
           Padding(padding: const EdgeInsets.symmetric(horizontal: kenar), child: Column(children: [
-            if (b['aday_id'] != null) Dugme(c('Adayı aç'), is_: () { Navigator.pop(p); git(AdayEkrani(b['aday_id'], b)); })
-            else if (b['tur'] == 'aday') Dugme(c('Sürece al'), is_: () { Navigator.pop(p); yeniAday({'ad': b['ad'], 'eposta': b['eposta'], 'telefon': b['telefon']}, '/basvurular/${b['id']}/aday'); })
-            else Dugme(c('Firma olarak ekle'), is_: () { Navigator.pop(p); yeniFirma({'kisi': b['ad'], 'eposta': b['eposta'], 'telefon': b['telefon']}, 'otel'); }),
-            if (b['tur'] == 'aday' && b['aday_id'] == null) Padding(padding: const EdgeInsets.only(top: 10), child: Dugme(c('Yönetici havuzuna al'), renk: bej, yaziRengi: yazi, is_: () { Navigator.pop(p); havuzFormu(b, '/basvurular/${b['id']}/havuz'); })),
-            Padding(padding: const EdgeInsets.only(top: 14), child: Kucuk(c('Başvuruyu sil'), tur: 'kotu', simge: 'cop', basinca: () { Navigator.pop(p); eminMi(c('Başvuruyu sil'), c('{ad} adlı kişinin başvurusu ve CV\'si kalıcı olarak silinir.', {'ad': b['ad']}), () async { await sunucu.gonder('/basvurular/${b['id']}/sil'); yenileHepsi(); }, c('Kalıcı olarak sil')); })),
+            if (b['aday_id'] != null) Butun(child: Dugme(c('Adayı aç'), simge: 'kisi', is_: () { Navigator.pop(p); git(AdayEkrani(b['aday_id'], b)); }))
+            else if (b['tur'] == 'aday') Butun(child: Dugme(c('Sürece al'), simge: 'surec', is_: () { Navigator.pop(p); yeniAday({'ad': b['ad'], 'eposta': b['eposta'], 'telefon': b['telefon']}, '/basvurular/${b['id']}/aday'); }))
+            else Butun(child: Dugme(c('Firma olarak ekle'), simge: 'firmalar', is_: () { Navigator.pop(p); yeniFirma({'kisi': b['ad'], 'eposta': b['eposta'], 'telefon': b['telefon']}, 'otel'); })),
+            if (b['tur'] == 'aday' && b['aday_id'] == null) Butun(child: Padding(padding: const EdgeInsets.only(top: 10), child: Dugme(c('Yönetici havuzuna al'), simge: 'ekip', renk: bej, yaziRengi: yazi, is_: () { Navigator.pop(p); havuzFormu(b, '/basvurular/${b['id']}/havuz'); }))),
+            Butun(child: Padding(padding: const EdgeInsets.only(top: 10), child: Dugme(c('Başvuruyu sil'), renk: pembe, yaziRengi: kirmizi, simge: 'cop', is_: () { Navigator.pop(p); eminMi(c('Başvuruyu sil'), c('{ad} adlı kişinin başvurusu ve CV\'si kalıcı olarak silinir.', {'ad': b['ad']}), () async { await sunucu.gonder('/basvurular/${b['id']}/sil'); yenileHepsi(); }, c('Kalıcı olarak sil')); }))),
           ])),
         ])));
   }

@@ -92,7 +92,7 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
     _gec.forward(from: 0);
   }
 
-  String _v(String k) => k == 'sifre' ? _k[k]!.text : _k[k]!.text.trim();
+  String _v(String k) => k == 'sifre' ? _k[k]!.text : k == 'eposta' ? _k[k]!.text.replaceAll(RegExp(r'[\s\u200b]'), '') : _k[k]!.text.trim();
   // Eksik ya da yanlış alanın uyarısı kendi altında çıkar
   Map<String, String> _eksik() {
     final a = _bolum[_ad]!.alan;
@@ -211,7 +211,7 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
                   ]))),
                   _parca('kvkk', 3, Padding(padding: const EdgeInsets.only(bottom: 10), child: Isaret(metin: c('Kişisel verilerimin işe yerleştirme amacıyla işlenmesini onaylıyorum.'), acik: _kvkk, hata: _hata['kvkk'], degis: (v) => setState(() { _kvkk = v; _hata = {..._hata}..remove('kvkk'); }), bag: c('Aydınlatma metni'), baginca: () => launchUrl(Uri.parse('$adres${kvkkYolu[dil]}'), mode: LaunchMode.externalApplication)))),
                   Uyari(_uyari),
-                  _gelis(4, AnimatedBuilder(animation: _titre, builder: (_, cocuk) => Transform.translate(offset: Offset(sin(_titre.value * pi * 5) * 7 * (1 - _titre.value), 0), child: cocuk), child: Dugme(c(b.dugme), key: _dugme, ok: true, boy: 51, enAz: _ad == 'posta' ? 0 : 750, is_: _ad == 'posta' ? _postaAc : _gonder))),
+                  _gelis(4, AnimatedBuilder(animation: _titre, builder: (_, cocuk) => Transform.translate(offset: Offset(sin(_titre.value * pi * 5) * 7 * (1 - _titre.value), 0), child: cocuk), child: Dugme(c(b.dugme), key: _dugme, boy: 54, enAz: _ad == 'posta' ? 0 : 750, is_: _ad == 'posta' ? _postaAc : _gonder))),
                   _parca('tekrar', 5, Padding(padding: const EdgeInsets.only(top: 14), child: Center(child: Dokun(basinca: _kalan > 0 ? null : _tekrar, child: Padding(padding: const EdgeInsets.all(10), child: Text(_kalan > 0 ? '${c('Tekrar gönder')} (0:${'$_kalan'.padLeft(2, '0')})' : c('Tekrar gönder'), style: tip(15, w6, _kalan > 0 ? yaziAcik : koyuYesil))))))),
                   _parca('sosyal', 5, Column(children: [
                     Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(c('ya da'), style: tip(14.5, w5, yaziAcik))),
