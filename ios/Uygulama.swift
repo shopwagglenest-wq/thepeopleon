@@ -38,6 +38,7 @@ final class Ekran: UIViewController {
         view.backgroundColor = gece
         let ayar = WKWebViewConfiguration()
         ayar.applicationNameForUserAgent = "PeopleOnUygulama/1"
+        ayar.userContentController.add(Titresim(), name: "titret")
         web = WKWebView(frame: view.bounds, configuration: ayar)
         web.autoresizingMask = [.flexibleWidth, .flexibleHeight]
         web.isOpaque = false
@@ -45,6 +46,7 @@ final class Ekran: UIViewController {
         web.scrollView.backgroundColor = gece
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.bounces = false
+        web.scrollView.delegate = self
         // Yeni iOS saatin ve kameranın arkasını bulanıklaştırır; dalgalar net görünsün
         #if compiler(>=6.2)
         if #available(iOS 26.0, *) {
@@ -133,6 +135,19 @@ final class Ekran: UIViewController {
         if url.host == adres.host, url.path.hasPrefix("/panel/api/") { belgeAc(url) }
         else if ["http", "https"].contains(url.scheme) { present(SFSafariViewController(url: url), animated: true) }
         else { UIApplication.shared.open(url) }
+    }
+}
+
+// Sekme değişince ve satır açılınca telefon hafifçe titrer
+final class Titresim: NSObject, WKScriptMessageHandler {
+    private let parmak = UISelectionFeedbackGenerator()
+    func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) { parmak.selectionChanged() }
+}
+
+// Klavye açılırken iPhone ekranı kendiliğinden yukarı itmesin, yer değişimini uygulama yapar
+extension Ekran: UIScrollViewDelegate {
+    func scrollViewDidScroll(_ scrollView: UIScrollView) {
+        if scrollView.contentOffset != .zero { scrollView.contentOffset = .zero }
     }
 }
 
