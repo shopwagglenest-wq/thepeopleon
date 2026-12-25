@@ -73,7 +73,7 @@ class _KabukState extends State<Kabuk> with TickerProviderStateMixin, WidgetsBin
     final b = oturum.yeni;
     if (b == null || !mounted) return;
     oturum.yeni = null;
-    haber(c('${b['olay']}'), alt: b['ad'] ?? b['ek'], simge: bildirimSimgesi('${b['olay']}'), basinca: () => bildirimeGit(b));
+    haber(c('${b['olay']}'), gelen: true, alt: b['ad'] ?? b['ek'], simge: bildirimSimgesi('${b['olay']}'), basinca: () => bildirimeGit(b));
     yenileHepsi();
   }
 

@@ -60,7 +60,7 @@ class AdaySatiri extends StatelessWidget {
 
 Future<void> adaySil(J a, [VoidCallback? bitti]) => eminMi(c('Adayı sil'), c('{ad} adlı aday, belgeleri, mesajları ve hesabıyla birlikte silinir. Bu işlem geri alınamaz.', {'ad': a['ad']}), () async {
       await sunucu.gonder('/adaylar/${a['id']}/sil');
-      haber(c('Aday silindi')); bitti?.call(); yenileHepsi();
+      bitti?.call(); haber(c('Aday silindi')); yenileHepsi();
     }, c('Kalıcı olarak sil'));
 
 Future<void> ara(String? no) async {

@@ -24,6 +24,8 @@ android {
         versionCode = flutter.versionCode
         versionName = flutter.versionName
     }
+    // Telefonların hepsi ARM işlemcilidir, bilgisayar işlemcisi için olan parçalar pakete girmez
+    packaging { jniLibs { excludes += listOf("lib/x86_64/**", "lib/x86/**") } }
     androidResources { localeFilters += listOf("tr", "en", "ru", "de", "pl") }
 
     if (anahtar != null) signingConfigs.create("yayin") {

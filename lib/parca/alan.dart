@@ -332,6 +332,7 @@ class _FormPencereState extends State<_FormPencere> {
     if (e.isNotEmpty) return;
     try {
       await widget.gonder({for (final x in _v.entries) if (x.value != null) x.key: x.value is String ? (x.value as String).trim() : x.value});
+      await DugmeState.tikBekle();
       if (mounted) Navigator.pop(context, true);
     } on Hata catch (e) { if (mounted) setState(() => _uyari = e.mesaj); }
   }

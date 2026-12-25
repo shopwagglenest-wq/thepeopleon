@@ -20,11 +20,15 @@ List<Alan> _adayAlanlari([J e = const {}]) => [
     ];
 void yeniAday([J eski = const {}, String yol = '/adaylar']) => dene(() async {
       final acenta = oturum.admin ? await firmalar('acenta') : const <String, String>{};
+      J? acilacak;
       await formAc(baslik: c('Yeni aday'), dugme: c('Adayı ekle'), alanlar: [if (acenta.isNotEmpty) Alan('acenta', c('Acenta'), tur: 'secim', secenek: acenta), ..._adayAlanlari(eski)], gonder: (v) async {
         final r = await sunucu.gonder(yol, v);
         haber(c('Aday eklendi')); yenileHepsi();
-        Future.delayed(const Duration(milliseconds: 260), () => git(AdayEkrani(r['id'], {'ad': v['ad']})));
+        acilacak = {'id': r['id'], 'ad': v['ad']};
       });
+      if (acilacak == null) return;
+      await Future<void>.delayed(const Duration(milliseconds: 260)); // pencere kapanırken yeni adayın sayfası açılır
+      git(AdayEkrani(acilacak!['id'], {'ad': acilacak!['ad']}));
     });
 void adayDuzenle(J a) => formAc(baslik: c('Bilgileri düzenle'), alt: a['ad'], kisi: Yuz.k(a, boy: 52), dugme: c('Kaydet'), alanlar: _adayAlanlari(a), gonder: (v) async { await sunucu.gonder('/adaylar/${a['id']}', v); haber(c('Aday bilgileri düzenlendi')); yenileHepsi(); });
 

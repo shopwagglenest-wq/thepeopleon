@@ -42,7 +42,7 @@ class Yazi extends StatelessWidget {
           Alan('baslik', c('Google başlığı'), deger: y['baslik'], enCok: 120), Alan('aciklama', c('Google açıklaması'), tur: 'metin', deger: y['aciklama'], enCok: 320), Alan('icerik', c('Yazı'), tur: 'metin', deger: y['icerik'], enCok: 40000), Alan('_', c('Paragrafların arasında bir satır boş bırakın.'), tur: 'not'),
           Alan('dil', c('Yazının dili'), tur: 'secim', secenek: diller, deger: y['dil']), Alan('kapak', c('Kapak görseli'), tur: 'secim', secenek: {for (final k in kapaklar) k: c(_kapak[k] ?? k)}, deger: y['kapak']), Alan('adres', c('Adres'), gerekli: false, deger: y['adres']), Alan('yayinda', c('Sitede yayınla'), tur: 'kutu', deger: y['yayinda'] ?? false),
         ],
-        kaydet: (v) async { await sunucu.gonder('/seo/yazilar${id == null ? '' : '/$id'}', {for (final e in v.entries) if (e.key != '_') e.key: e.value ?? '', 'yayinda': v['yayinda'] == true}); haber(v['yayinda'] == true ? c('Yazı yayında.') : c('Taslak kaydedildi.')); yenileHepsi(); gezgin.currentState!.pop(); },
+        kaydet: (v) async { await sunucu.gonder('/seo/yazilar${id == null ? '' : '/$id'}', {for (final e in v.entries) if (e.key != '_') e.key: e.value ?? '', 'yayinda': v['yayinda'] == true}); haber(v['yayinda'] == true ? c('Yazı yayında.') : c('Taslak kaydedildi.')); yenileHepsi(); await DugmeState.tikBekle(); gezgin.currentState!.pop(); },
         son: [if (id != null) kutu(Padding(padding: const EdgeInsets.fromLTRB(kenar, 14, kenar, 0), child: Kucuk(c('Yazıyı sil'), tur: 'kotu', simge: 'cop', basinca: () => eminMi(c('Yazı silinsin mi?'), '${y['baslik']}', () async { await sunucu.gonder('/seo/yazilar/$id/sil'); yenileHepsi(); gezgin.currentState!.pop(); }, c('Kalıcı olarak sil')))))],
       );
 }

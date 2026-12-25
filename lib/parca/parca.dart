@@ -1,6 +1,7 @@
 // by-code yuEZ
 // Her ekranda kullanılan küçük parçalar: dokunma, düğme, yuvarlak düğme, yüz, etiket, liste satırı, bildirim yazısı.
 import 'dart:async';
+import 'dart:math';
 import 'package:flutter/material.dart';
 import '../arac.dart';
 import '../sunucu.dart';
@@ -58,6 +59,20 @@ class DugmeState extends State<Dugme> with SingleTickerProviderStateMixin {
   late final _an = AnimationController(vsync: this, duration: const Duration(milliseconds: 320));
   static const _pay = 7.0;
   bool _suruyor = false, _gidiyor = false, _surgulu = true;
+  // İşin sonucu düğmenin kendisinde tik ve kısa yazıyla görünür
+  static DugmeState? _suren;
+  static const _tikSure = 900;
+  String? _tik, _gorunen;
+  int _sira = 0;
+  DateTime _tikAn = DateTime.now();
+  static bool sonuc(String metin) {
+    final d = _suren;
+    if (d == null || !d.mounted || !d._surgulu || metin.length > 36 || ModalRoute.of(d.context)?.isCurrent == false) return false;
+    d.setState(() { d._tik = metin; d._tikAn = DateTime.now(); });
+    return true;
+  }
+  // Pencere kapanmadan önce tikin görülmesi beklenir
+  static Future<void> tikBekle() async { final d = _suren; if (d?._tik != null) await Future<void>.delayed(Duration(milliseconds: max(0, _tikSure - DateTime.now().difference(d!._tikAn).inMilliseconds))); }
   @override
   void dispose() { _an.dispose(); super.dispose(); }
   Future<void> calis() async {
@@ -66,12 +81,14 @@ class DugmeState extends State<Dugme> with SingleTickerProviderStateMixin {
     titre();
     if (_surgulu) await _an.animateTo(1, curve: egri);
     if (!mounted) return;
+    _suren = this;
     try {
       final sonuc = widget.is_!();
       if (sonuc is Future<void>) { await _bekle(sonuc); } else if (_surgulu) { await Future<void>.delayed(const Duration(milliseconds: 420)); } // açılan sayfa üstünü örter
     } finally {
       _gidiyor = false;
-      if (mounted) _an.animateBack(0, curve: egri);
+      if (_suren == this) _suren = null;
+      if (mounted) { if (_tik != null) setState(() => _tik = null); _an.animateBack(0, curve: egri); }
     }
   }
   Future<void> _bekle(Future<void> sonuc) async {
@@ -79,6 +96,7 @@ class DugmeState extends State<Dugme> with SingleTickerProviderStateMixin {
     try { await sonuc; } finally {
       final kalan = widget.enAz - DateTime.now().difference(basla).inMilliseconds;
       if (kalan > 0) await Future.delayed(Duration(milliseconds: kalan));
+      if (_suren == this) await tikBekle();
       bekle.cancel();
       if (mounted) setState(() => _suruyor = false);
     }
@@ -89,17 +107,21 @@ class DugmeState extends State<Dugme> with SingleTickerProviderStateMixin {
         _surgulu = k.maxWidth >= 200;
         final top = widget.boy - 2 * _pay, yol = k.maxWidth - top - 2 * _pay, dar = k.maxWidth < 300, kapali = widget.is_ == null, kotu = widget.yaziRengi == kirmizi;
         final acikZemin = widget.renk.computeLuminance() > .4, simge = widget.simge ?? 'ok';
+        // Her görünüşün anahtarı ayrıdır, hızlı geçişte iki görünüş birbirine karışmaz
+        final gorunen = _tik != null ? 'tik' : _suruyor ? 'bekle' : _surgulu ? 'surgu' : 'yazi';
+        if (gorunen != _gorunen) { _gorunen = gorunen; _sira++; }
         return GestureDetector(
           onHorizontalDragUpdate: !_surgulu || kapali ? null : (d) { if (!_gidiyor) _an.value += d.primaryDelta! / yol; },
           onHorizontalDragEnd: !_surgulu || kapali ? null : (d) { if (_gidiyor) return; _an.value > .35 || (d.primaryVelocity ?? 0) > 500 ? calis() : _an.animateBack(0, curve: egri); },
           child: Dokun(
             basinca: _suruyor || kapali ? null : calis, etiket: widget.yazisi,
             child: Center(heightFactor: 1, child: AnimatedContainer(
-              duration: const Duration(milliseconds: 380), curve: egri, height: widget.boy, width: _suruyor ? 92 : k.maxWidth, alignment: Alignment.center,
+              duration: const Duration(milliseconds: 380), curve: egri, height: widget.boy, width: _suruyor && _tik == null ? 92 : k.maxWidth, alignment: Alignment.center,
               decoration: Kabartma.renk(kapali ? Color.lerp(widget.renk, soluk, .55)! : widget.renk),
               child: AnimatedSwitcher(
                 duration: const Duration(milliseconds: 180),
-                child: _suruyor ? Damla(renk: widget.yaziRengi)
+                child: KeyedSubtree(key: ValueKey(_sira), child: _tik != null ? Padding(padding: const EdgeInsets.symmetric(horizontal: 18), child: Semantics(liveRegion: true, child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [TikCiz(boy: 22, renk: widget.yaziRengi, bekle: .2), const SizedBox(width: 10), Text(_tik!, maxLines: 1, style: tip(16.5, w7, widget.yaziRengi))]))))
+                    : _suruyor ? Damla(renk: widget.yaziRengi)
                     : !_surgulu ? Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.yazisi, maxLines: 1, style: tip(16.5, w7, widget.yaziRengi))))
                     : AnimatedBuilder(animation: _an, builder: (_, _) {
                         final t = _an.value;
@@ -108,7 +130,7 @@ class DugmeState extends State<Dugme> with SingleTickerProviderStateMixin {
                           Positioned.fill(left: _pay + top + (dar ? 8 : 10), right: dar ? 16 : _pay + top + 10, child: Opacity(opacity: (1 - t * 1.8).clamp(0.0, 1.0), child: Center(child: FittedBox(fit: BoxFit.scaleDown, child: Text(widget.yazisi, maxLines: 1, style: tip(16.5, w7, widget.yaziRengi)))))),
                           Positioned(left: _pay + yol * t, top: _pay, width: top, height: top, child: DecoratedBox(decoration: kotu ? const Kabartma.beyaz() : const Kabartma.nane(), child: Center(child: Ikon(simge, boy: top * (simge == 'ok' ? .42 : .5), renk: kotu ? kirmizi : koyuYesil)))),
                         ]);
-                      }),
+                      })),
               ),
             )),
           ),
@@ -309,25 +331,26 @@ class _HaplarState extends State<Haplar> {
       ]))));
 }
 
-// Ekranın üstünden inen kısa bilgi yazısı
+// Kısa bilgi yazısı. Başkasından gelen haber yukarıdan iner. Kişinin kendi işinin sonucu düğmesinde, düğme yoksa menünün üstünde görünür.
 OverlayEntry? _haber;
-void haber(String metin, {bool kotu = false, String? alt, String? simge, VoidCallback? basinca}) {
+void haber(String metin, {bool kotu = false, bool gelen = false, String? alt, String? simge, VoidCallback? basinca}) {
+  if (!gelen && !kotu && DugmeState.sonuc(metin)) return;
   final ust = gezgin.currentState?.overlay;
   if (ust == null) return;
   _haber?.remove();
   late final OverlayEntry e;
   void bitti() { if (_haber == e) { e.remove(); _haber = null; } }
-  e = OverlayEntry(builder: (_) => _Haber(metin, kotu, bitti, alt, simge, basinca));
+  e = OverlayEntry(builder: (_) => _Haber(metin, kotu, gelen, bitti, alt, simge, basinca));
   _haber = e;
   ust.insert(e);
 }
 
 class _Haber extends StatefulWidget {
-  const _Haber(this.metin, this.kotu, this.bitti, this.alt, this.simge, this.basinca);
+  const _Haber(this.metin, this.kotu, this.gelen, this.bitti, this.alt, this.simge, this.basinca);
   final String metin;
   final String? alt, simge;
   final VoidCallback? basinca;
-  final bool kotu;
+  final bool kotu, gelen;
   final VoidCallback bitti;
   @override
   State<_Haber> createState() => _HaberState();
@@ -343,11 +366,11 @@ class _HaberState extends State<_Haber> with SingleTickerProviderStateMixin {
   void dispose() { _sure.cancel(); _an.dispose(); super.dispose(); }
   @override
   Widget build(BuildContext context) => Positioned(
-        left: kenar, right: kenar, top: MediaQuery.paddingOf(context).top + 10,
+        left: kenar, right: kenar, top: widget.gelen ? MediaQuery.paddingOf(context).top + 10 : null, bottom: widget.gelen ? null : max(MediaQuery.viewInsetsOf(context).bottom + 14, MediaQuery.viewPaddingOf(context).bottom + 92),
         child: SlideTransition(
-          position: Tween(begin: const Offset(0, -1.8), end: Offset.zero).animate(CurvedAnimation(parent: _an, curve: egri)),
-          child: GestureDetector(
-            onTap: () { _git(); widget.basinca?.call(); }, onVerticalDragUpdate: (d) { if (d.delta.dy < -3) _git(); },
+          position: Tween(begin: Offset(0, widget.gelen ? -1.8 : .7), end: Offset.zero).animate(CurvedAnimation(parent: _an, curve: egri)),
+          child: FadeTransition(opacity: widget.gelen ? kAlwaysCompleteAnimation : _an, child: GestureDetector(
+            onTap: () { _git(); widget.basinca?.call(); }, onVerticalDragUpdate: (d) { if (widget.gelen ? d.delta.dy < -3 : d.delta.dy > 3) _git(); },
             child: Semantics(liveRegion: true, child: Center(child: Container(
               padding: const EdgeInsets.fromLTRB(10, 10, 20, 10), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(28), boxShadow: golgeKoyu),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -355,7 +378,7 @@ class _HaberState extends State<_Haber> with SingleTickerProviderStateMixin {
                 const SizedBox(width: 12), Flexible(child: DefaultTextStyle(style: tip(14.5, w6), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [Text(widget.metin), if (widget.alt != null) Text(widget.alt!, maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(13.5, FontWeight.w400, yaziAcik))]))),
               ]),
             ))),
-          ),
+          )),
         ),
       );
 }

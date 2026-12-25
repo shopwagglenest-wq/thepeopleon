@@ -212,4 +212,8 @@ const ek = <String, List<String>>{
   'Çek': ['Add', 'Снять', 'Aufnehmen', 'Dodaj'],
   'İnceleniyor, bugün gönderdiniz': ['In review, sent today', 'На проверке, отправлено сегодня', 'In Prüfung, heute gesendet', 'Sprawdzany, wysłany dzisiaj'],
   'İnceleniyor, {t} gönderdiniz': ['In review, sent {t}', 'На проверке, отправлено {t}', 'In Prüfung, gesendet {t}', 'Sprawdzany, wysłany {t}'],
+  'Karar sayısı': ['Decision number', 'Номер решения', 'Beschlussnummer', 'Numer decyzji'],
+  'İzin başlangıcı': ['Licence start', 'Начало действия лицензии', 'Lizenzbeginn', 'Początek licencji'],
+  'İzin bitişi': ['Licence end', 'Окончание действия лицензии', 'Lizenzende', 'Koniec licencji'],
+  'İŞKUR Antalya telefonu': ['İŞKUR Antalya phone', 'Телефон İŞKUR в Анталье', 'Telefon İŞKUR Antalya', 'Telefon İŞKUR w Antalyi'],
 };
