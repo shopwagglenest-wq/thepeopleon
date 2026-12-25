@@ -181,7 +181,7 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
         resizeToAvoidBottomInset: false, backgroundColor: kum,
         body: TweenAnimationBuilder<double>(tween: Tween(end: klavye > 60 ? 1 : 0), duration: const Duration(milliseconds: 280), curve: egri, builder: (context, kl, _) {
           double gecis() => egri.transform(_gec.value);
-          double ust() => pay.top + lerpDouble(lerpDouble(o.ust, b.ust, gecis())! - daralt, 128, kl)!;
+          double ust() => pay.top + lerpDouble(lerpDouble(o.ust, b.ust, gecis())! - daralt, 152, kl)!;
           double uye() => lerpDouble(o.uye ? 1 : 0, b.uye ? 1 : 0, gecis())!;
           return Stack(children: [
             Positioned.fill(child: AnimatedBuilder(animation: Listenable.merge([_gel, _gec, _kapla, _kay, DalgaSaati.an]), builder: (_, _) => CustomPaint(painter: _Zemin(uye(), ust() - (_kay.hasClients ? _kay.offset : 0), _gel.value, egri.transform(_kapla.value), DalgaSaati.an.value)))),
@@ -195,7 +195,7 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
                     transitionBuilder: (w, an) => FadeTransition(opacity: an, child: SlideTransition(position: Tween(begin: const Offset(.12, 0), end: Offset.zero).animate(an), child: w)),
                     child: _gelis(0, Column(key: ValueKey(baslik), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Firca(baslik, boy: lerpDouble(kisa ? 32 : 37, 24, kl)!),
-                      if (alt.isNotEmpty) ClipRect(child: Align(heightFactor: 1 - kl, alignment: Alignment.topLeft, child: Opacity(opacity: 1 - kl, child: Padding(padding: const EdgeInsets.only(top: 9), child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: Text(alt, style: tip(15.5, FontWeight.w400, const Color(0xFFE3EAE4)))))))),
+                      if (alt.isNotEmpty) ClipRect(child: Align(heightFactor: 1 - kl, alignment: Alignment.topLeft, child: Opacity(opacity: 1 - kl, child: Padding(padding: const EdgeInsets.only(top: 9), child: Text(alt, maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(15.5, FontWeight.w400, const Color(0xFFE3EAE4))))))),
                     ])),
                   )),
                   const SizedBox(height: 19),
