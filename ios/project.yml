@@ -28,6 +28,7 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         CFBundleLocalizations: [tr, en, ru, de, pl]
         LSRequiresIPhoneOS: true
+        CADisableMinimumFrameDurationOnPhone: true
         ITSAppUsesNonExemptEncryption: false
         UILaunchScreen: { UIColorName: Gece }
         UIApplicationSceneManifest: { UIApplicationSupportsMultipleScenes: false }

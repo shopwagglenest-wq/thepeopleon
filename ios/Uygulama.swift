@@ -45,12 +45,33 @@ final class Ekran: UIViewController {
         web.scrollView.backgroundColor = gece
         web.scrollView.contentInsetAdjustmentBehavior = .never
         web.scrollView.bounces = false
+        // Yeni iOS saatin ve kameranın arkasını bulanıklaştırır; dalgalar net görünsün
+        #if compiler(>=6.2)
+        if #available(iOS 26.0, *) {
+            web.scrollView.topEdgeEffect.isHidden = true
+            web.scrollView.bottomEdgeEffect.isHidden = true
+        }
+        #endif
         web.allowsLinkPreview = false
         web.navigationDelegate = self
         web.uiDelegate = self
         view.addSubview(web)
         kopukEkrani()
+        klavyeIzle()
         ac()
+    }
+
+    // Klavye harekete başlarken boyu sayfaya bildirilir, ekran klavyeyle aynı anda kayar
+    private func klavyeIzle() {
+        let merkez = NotificationCenter.default
+        merkez.addObserver(self, selector: #selector(klavye), name: UIResponder.keyboardWillShowNotification, object: nil)
+        merkez.addObserver(self, selector: #selector(klavye), name: UIResponder.keyboardWillHideNotification, object: nil)
+    }
+
+    @objc private func klavye(_ haber: Notification) {
+        let cerceve = haber.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect ?? .zero
+        let boy = haber.name == UIResponder.keyboardWillHideNotification ? 0 : Int(max(0, view.bounds.maxY - view.convert(cerceve, from: nil).minY))
+        web.evaluateJavaScript("window.klavyeGeliyor && klavyeGeliyor(\(boy))")
     }
 
     @objc private func ac() {
