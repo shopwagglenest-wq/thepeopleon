@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- by-code yuEZ -->
-<resources>
-    <string name="baglanti">Bağlantı yok. İnternetinizi kontrol edin.</string>
-    <string name="tekrar">Tekrar dene</string>
-    <string name="acilamadi">Belge açılamadı.</string>
-</resources>

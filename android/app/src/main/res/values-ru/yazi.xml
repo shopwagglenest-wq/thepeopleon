@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- by-code yuEZ -->
-<resources>
-    <string name="baglanti">Нет связи. Проверьте интернет.</string>
-    <string name="tekrar">Повторить</string>
-    <string name="acilamadi">Не удалось открыть документ.</string>
-</resources>

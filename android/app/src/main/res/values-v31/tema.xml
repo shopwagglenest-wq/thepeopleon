@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- by-code yuEZ -->
+<resources>
+    <style name="Acilis" parent="@android:style/Theme.Light.NoTitleBar">
+        <item name="android:windowBackground">@color/acilis</item>
+        <item name="android:windowSplashScreenBackground">@color/acilis</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@android:color/transparent</item>
+    </style>
+</resources>

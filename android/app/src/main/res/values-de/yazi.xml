@@ -1,7 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- by-code yuEZ -->
-<resources>
-    <string name="baglanti">Keine Verbindung. Prüfen Sie Ihr Internet.</string>
-    <string name="tekrar">Erneut versuchen</string>
-    <string name="acilamadi">Das Dokument konnte nicht geöffnet werden.</string>
-</resources>

@@ -1,0 +1,35 @@
+# by-code yuEZ
+name: peopleon
+description: The PeopleOn mobil uygulaması
+publish_to: none
+version: 2.0.0+2
+environment:
+  sdk: ^3.10.0
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  path_parsing: any
+  flutter_secure_storage: any
+  file_picker: any
+  open_filex: any
+  share_plus: any
+  url_launcher: any
+  camera: any
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: any
+flutter:
+  uses-material-design: false
+  fonts:
+    - family: Inter
+      fonts:
+        - asset: assets/font/Inter-400.ttf
+        - asset: assets/font/Inter-500.ttf
+          weight: 500
+        - asset: assets/font/Inter-600.ttf
+          weight: 600
+        - asset: assets/font/Inter-700.ttf
+          weight: 700

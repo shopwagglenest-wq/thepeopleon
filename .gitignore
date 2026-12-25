@@ -1,15 +1,15 @@
 # by-code yuEZ
-# Uygulama ekranları sunucuda durur, depoya yalnız telefon kabukları gider
-/ekran/
-*.md
-*.jks
-*.keystore
-*.p12
-*.mobileprovision
-.env*
+.dart_tool/
 build/
-.gradle/
-local.properties
-/ios/PeopleOn.xcodeproj/
-/ios/Info.plist
-/ios/cikti/
+simge-kaydi/
+.flutter-plugins-dependencies
+*.iml
+android/local.properties
+android/.gradle/
+ios/Pods/
+ios/Flutter/Generated.xcconfig
+ios/Flutter/ephemeral/
+ios/Flutter/flutter_export_environment.sh
+ios/Runner/GeneratedPluginRegistrant.*
+*.jks
+sifre.txt
