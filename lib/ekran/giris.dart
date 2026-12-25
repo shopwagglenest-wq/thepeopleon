@@ -26,9 +26,11 @@ class _Bolum {
   final String baslik, alt, dugme;
   final Set<String> alan;
 }
+// Google, Apple ve LinkedIn bağlantı bilgileri gelince true olur
+const _sosyalAcik = false;
 const _bolum = {
-  'giris': _Bolum(false, 252, 'Doğru insan, [[doğru işletme]]', 'Giriş yapın, sürecinizi adım adım takip edin.', 'Giriş yap', {'eposta', 'sifre', 'unuttum', 'sosyal', 'uye'}),
-  'uyelik': _Bolum(true, 204, 'Yeni bir [[başlangıç]]', 'Hesabınızı bir dakikada oluşturun.', 'Hesap oluştur', {'ad', 'eposta', 'kvkk', 'sosyal', 'donus'}),
+  'giris': _Bolum(false, 252, 'Doğru insan, [[doğru işletme]]', 'Giriş yapın, sürecinizi adım adım takip edin.', 'Giriş yap', {'eposta', 'sifre', 'unuttum', if (_sosyalAcik) 'sosyal', 'uye'}),
+  'uyelik': _Bolum(true, 204, 'Yeni bir [[başlangıç]]', 'Hesabınızı bir dakikada oluşturun.', 'Hesap oluştur', {'ad', 'eposta', 'kvkk', if (_sosyalAcik) 'sosyal', 'donus'}),
   'sifre': _Bolum(false, 272, 'Şifrenizi [[yenileyelim]]', 'E-postanızı yazın, size bağlantı gönderelim.', 'Bağlantı gönder', {'bosluk', 'eposta', 'donus'}),
   'kod': _Bolum(false, 272, 'Güvenlik [[kodunuz]]', 'Telefonunuzdaki 6 haneli kod', 'Giriş yap', {'bosluk', 'kod', 'donus'}),
   'belirle': _Bolum(true, 204, 'Şifrenizi [[belirleyin]]', 'En az 10 karakter kullanın.', 'Şifreyi kaydet', {'sifre'}),
@@ -181,8 +183,9 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
         resizeToAvoidBottomInset: false, backgroundColor: kum,
         body: TweenAnimationBuilder<double>(tween: Tween(end: klavye > 60 ? 1 : 0), duration: const Duration(milliseconds: 280), curve: egri, builder: (context, kl, _) {
           double gecis() => egri.transform(_gec.value);
-          double ust() => pay.top + lerpDouble(lerpDouble(o.ust, b.ust, gecis())! - daralt, 152, kl)!;
           double uye() => lerpDouble(o.uye ? 1 : 0, b.uye ? 1 : 0, gecis())!;
+          // Üyelikte üst alan zaten kısadır, küçük telefonda az daralır ki başlık geri düğmesine değmesin
+          double ust() => pay.top + lerpDouble(lerpDouble(o.ust, b.ust, gecis())! - daralt * (1 - uye() * .6), 152, kl)!;
           return Stack(children: [
             Positioned.fill(child: AnimatedBuilder(animation: Listenable.merge([_gel, _gec, _kapla, _kay, DalgaSaati.an]), builder: (_, _) => CustomPaint(painter: _Zemin(uye(), ust() - (_kay.hasClients ? _kay.offset : 0), _gel.value, egri.transform(_kapla.value), DalgaSaati.an.value)))),
             AnimatedBuilder(animation: Listenable.merge([_gel, _kapla]), builder: (_, cocuk) => IgnorePointer(ignoring: _gel.value < .5 || _kapla.value > 0, child: Opacity(opacity: (1 - _kapla.value * 2.4).clamp(0, 1), child: cocuk)), child: SingleChildScrollView(
@@ -195,7 +198,7 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
                     transitionBuilder: (w, an) => FadeTransition(opacity: an, child: SlideTransition(position: Tween(begin: const Offset(.12, 0), end: Offset.zero).animate(an), child: w)),
                     child: _gelis(0, Column(key: ValueKey(baslik), mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Firca(baslik, boy: lerpDouble(kisa ? 32 : 37, 24, kl)!),
-                      if (alt.isNotEmpty) ClipRect(child: Align(heightFactor: 1 - kl, alignment: Alignment.topLeft, child: Opacity(opacity: 1 - kl, child: Padding(padding: const EdgeInsets.only(top: 9), child: Text(alt, maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(15.5, FontWeight.w400, const Color(0xFFE3EAE4))))))),
+                      if (alt.isNotEmpty) ClipRect(child: Align(heightFactor: 1 - kl, alignment: Alignment.topLeft, child: Opacity(opacity: 1 - kl, child: Padding(padding: const EdgeInsets.only(top: 9), child: FittedBox(fit: BoxFit.scaleDown, alignment: Alignment.centerLeft, child: ConstrainedBox(constraints: BoxConstraints(maxWidth: kisa ? 440 : g.width - 2 * kenar), child: Text(alt, maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(15.5, FontWeight.w400, const Color(0xFFE3EAE4))))))))),
                     ])),
                   )),
                   const SizedBox(height: 19),
