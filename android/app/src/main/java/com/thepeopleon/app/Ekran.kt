@@ -1,6 +1,7 @@
 // by-code yuEZ
 package com.thepeopleon.app
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Intent
@@ -75,6 +76,7 @@ class Ekran : Activity() {
     private fun geri() { if (web.canGoBack()) web.goBack() else finish() }
 
     @Deprecated("Android 12 ve öncesi")
+    @SuppressLint("GestureBackNavigation")
     override fun onBackPressed() = geri()
 
     override fun onSaveInstanceState(durum: Bundle) { super.onSaveInstanceState(durum); web.saveState(durum) }
