@@ -51,7 +51,7 @@ void koseDalgasi(Canvas t, Size s, double z, {double k = 1, double uye = 0, doub
       return Offset(p.dx * w + 18 * _oyna(z, i + j), p.dy * boy / 145 + (p.dy < 0 ? 0 : 20 * _oyna(z, i * 1.1 + j * .9 + 1)));
     }
     final a = n(0), b = n(1), c = n(2), d = n(3);
-    final p = Path()..moveTo(a.dx, a.dy)..cubicTo(b.dx, b.dy, c.dx, c.dy, d.dx, d.dy)..lineTo(w + 4, d.dy)..lineTo(w + 4, -2)..lineTo(a.dx, -2)..close();
+    final p = Path()..moveTo(a.dx, a.dy)..cubicTo(b.dx, b.dy, c.dx, c.dy, d.dx, d.dy)..lineTo(w + 4, d.dy + max(0, w + 4 - d.dx) * (d.dy - c.dy) / max(1, d.dx - c.dx))..lineTo(w + 4, -2)..lineTo(a.dx, -2)..close();
     t.drawPath(p, Paint()..color = renkler[i]);
   }
 }

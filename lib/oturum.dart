@@ -15,6 +15,7 @@ class Oturum extends ChangeNotifier {
   J? yeni; // en son gelen okunmamış bildirim
   int? _gorulen;
   bool kilit = false, kilitli = false; // kilit: yüz tanıma açık, kilitli: şu an soruluyor
+  bool tanitildi = false; // ilk açılıştaki tanıtım bir kez görünür
   bool _sorulacak = false;
   DateTime? _cikti;
   Timer? _sayac;
@@ -38,6 +39,7 @@ class Oturum extends ChangeNotifier {
     dil = await _oku('dil') ?? (diller.containsKey(telefon) ? telefon : 'en');
     final k = await _oku('kisi');
     if (k != null) kisi = jsonDecode(k);
+    tanitildi = await _oku('tanitim') == '1';
     sunucu.anahtar = await _oku('anahtar');
     if (sunucu.anahtar == null) return;
     _sorulacak = kilit = await _oku('kilit') == '1';
@@ -47,6 +49,7 @@ class Oturum extends ChangeNotifier {
 
   Future<void> kimim() async {
     ben = await sunucu.al('/ben');
+    if (!tanitildi) unawaited(tanit());
     kisi = {'ad': ben!['ad'], 'eposta': ben!['eposta']};
     await Future.wait([_yaz('anahtar', sunucu.anahtar), _yaz('kisi', jsonEncode(kisi)), _yaz('ben', jsonEncode(ben))]);
   }
@@ -65,6 +68,7 @@ class Oturum extends ChangeNotifier {
     } catch (_) { /* sonraki turda yeniden denenir */ }
   }
 
+  Future<void> tanit() async { tanitildi = true; await _yaz('tanitim', '1'); }
   Future<void> kilitSec(bool v) async { kilit = v; await _yaz('kilit', v ? '1' : null); notifyListeners(); }
   void kilidiAc() { kilitli = false; _cikti = null; notifyListeners(); }
   // Uygulamadan bir dakikadan uzun çıkılırsa dönüşte yeniden sorulur

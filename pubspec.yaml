@@ -2,7 +2,7 @@
 name: peopleon
 description: The PeopleOn mobil uygulaması
 publish_to: none
-version: 2.1.4+7
+version: 2.1.5+8
 environment:
   sdk: ^3.10.0
 dependencies:
@@ -25,6 +25,8 @@ dev_dependencies:
   flutter_lints: any
 flutter:
   uses-material-design: false
+  assets:
+    - assets/resim/kisiler.webp
   fonts:
     - family: Inter
       fonts:

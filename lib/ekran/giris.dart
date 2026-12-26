@@ -18,6 +18,7 @@ import '../parca/logo.dart';
 import '../parca/parca.dart';
 import '../sunucu.dart';
 import '../tema.dart';
+import 'tanitim.dart';
 
 class _Bolum {
   const _Bolum(this.uye, this.ust, this.baslik, this.alt, this.dugme, this.alan);
@@ -26,11 +27,9 @@ class _Bolum {
   final String baslik, alt, dugme;
   final Set<String> alan;
 }
-// Google, Apple ve LinkedIn bağlantı bilgileri gelince true olur
-const _sosyalAcik = false;
 const _bolum = {
-  'giris': _Bolum(false, 252, 'Doğru insan, [[doğru işletme]]', 'Giriş yapın, sürecinizi adım adım takip edin.', 'Giriş yap', {'eposta', 'sifre', 'unuttum', if (_sosyalAcik) 'sosyal', 'uye'}),
-  'uyelik': _Bolum(true, 204, 'Yeni bir [[başlangıç]]', 'Hesabınızı bir dakikada oluşturun.', 'Hesap oluştur', {'ad', 'eposta', 'kvkk', if (_sosyalAcik) 'sosyal', 'donus'}),
+  'giris': _Bolum(false, 252, 'Doğru insan, [[doğru işletme]]', 'Giriş yapın, sürecinizi adım adım takip edin.', 'Giriş yap', {'eposta', 'sifre', 'unuttum', 'sosyal', 'uye'}),
+  'uyelik': _Bolum(true, 204, 'Yeni bir [[başlangıç]]', 'Hesabınızı bir dakikada oluşturun.', 'Hesap oluştur', {'ad', 'eposta', 'kvkk', 'sosyal', 'donus'}),
   'sifre': _Bolum(false, 272, 'Şifrenizi [[yenileyelim]]', 'E-postanızı yazın, size bağlantı gönderelim.', 'Bağlantı gönder', {'bosluk', 'eposta', 'donus'}),
   'kod': _Bolum(false, 272, 'Güvenlik [[kodunuz]]', 'Telefonunuzdaki 6 haneli kod', 'Giriş yap', {'bosluk', 'kod', 'donus'}),
   'belirle': _Bolum(true, 204, 'Şifrenizi [[belirleyin]]', 'En az 10 karakter kullanın.', 'Şifreyi kaydet', {'sifre'}),
@@ -57,7 +56,7 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
   String _ad = 'giris', _once = 'giris', _davet = '';
   String? _uyari;
   Map<String, String> _hata = const {};
-  bool _kvkk = false, _uyelikten = false;
+  bool _tanitim = false, _kvkk = false, _uyelikten = false;
   Timer? _sayac;
   int _kalan = 0;
 
@@ -74,9 +73,10 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
     await hazir;
     if (!mounted) return;
     if (oturum.ben != null) { await _bitir(); return; }
-    setState(() => _k['eposta']!.text = oturum.kisi?['eposta'] ?? '');
-    _gel.forward();
+    setState(() { _k['eposta']!.text = oturum.kisi?['eposta'] ?? ''; _tanitim = !oturum.tanitildi; });
+    if (!_tanitim) _gel.forward();
   }
+  void _tanitildi() { oturum.tanit(); setState(() => _tanitim = false); _gel.forward(); }
   Future<void> _bitir() async {
     TextInput.finishAutofillContext();
     await _kapla.forward();
@@ -217,8 +217,9 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
                   _gelis(4, AnimatedBuilder(animation: _titre, builder: (_, cocuk) => Transform.translate(offset: Offset(sin(_titre.value * pi * 5) * 7 * (1 - _titre.value), 0), child: cocuk), child: Dugme(c(b.dugme), key: _dugme, boy: 54, enAz: _ad == 'posta' ? 0 : 750, is_: _ad == 'posta' ? _postaAc : _gonder))),
                   _parca('tekrar', 5, Padding(padding: const EdgeInsets.only(top: 14), child: Center(child: Dokun(basinca: _kalan > 0 ? null : _tekrar, child: Padding(padding: const EdgeInsets.all(10), child: Text(_kalan > 0 ? '${c('Tekrar gönder')} (0:${'$_kalan'.padLeft(2, '0')})' : c('Tekrar gönder'), style: tip(15, w6, _kalan > 0 ? yaziAcik : koyuYesil))))))),
                   _parca('sosyal', 5, Column(children: [
-                    Padding(padding: const EdgeInsets.symmetric(vertical: 10), child: Text(c('ya da'), style: tip(14.5, w5, yaziAcik))),
-                    for (final m in ['Google', 'Apple', 'LinkedIn']) Padding(padding: const EdgeInsets.only(bottom: 9), child: _Sosyal(m)),
+                    Padding(padding: EdgeInsets.symmetric(vertical: g.height < 620 ? 3 : kisa ? 11 : 16), child: Row(children: [const Expanded(child: _Cizgi()), Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Text(c('ya da'), style: tip(14.5, w5, yaziAcik))), const Expanded(child: _Cizgi())])),
+                    Row(children: [for (final (i, m) in const ['Google', 'Apple', 'LinkedIn'].indexed) ...[if (i > 0) const SizedBox(width: 9), Expanded(child: _Sosyal(m))]]),
+                    const SizedBox(height: 10),
                   ])),
                 ]),
                 Column(children: [
@@ -235,28 +236,33 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
             AnimatedBuilder(animation: _kay, builder: (_, cocuk) => Positioned(top: pay.top + 10 - _kayma, left: kenar, right: kenar, height: 42, child: cocuk!), child: AnimatedBuilder(animation: Listenable.merge([_gel, _kapla]), builder: (_, cocuk) => Opacity(opacity: (((_gel.value - .5) * 2).clamp(0.0, 1.0) * (1 - _kapla.value * 2.4)).clamp(0.0, 1.0), child: cocuk), child: Row(children: [
               AnimatedSwitcher(duration: const Duration(milliseconds: 260), child: _ad == 'giris' ? const SizedBox() : _hap(key: const ValueKey('geri'), c('Geri'), () => _git('giris'), simge: 'solok')),
               const Spacer(),
-              _hap(diller[dil]!, () async { final d = await secimSor(c('Dil'), diller, dil); if (d != null) oturum.dilSec(d); }, etiket: '${c('Dil')}, ${diller[dil]}'),
+              _dilHap(),
             ]))),
+            if (_tanitim) Positioned.fill(child: Tanitim(bitti: _tanitildi, dilDugmesi: _dilHap())),
           ]);
         }),
       )),
     );
   }
   double get _kayma => _kay.hasClients ? _kay.offset : 0; // üst çubuk sayfayla birlikte kayar
+  Widget _dilHap() => _hap(diller[dil]!, () async { final d = await secimSor(c('Dil'), diller, dil); if (d != null) oturum.dilSec(d); }, etiket: '${c('Dil')}, ${diller[dil]}');
   Widget _hap(String yazisi, VoidCallback f, {Key? key, String? simge, String? etiket}) => Dokun(key: key, etiket: etiket ?? yazisi, basinca: f, child: Container(height: 41, padding: const EdgeInsets.symmetric(horizontal: 17), decoration: const Kabartma.koyu(), child: Row(mainAxisSize: MainAxisSize.min, children: [if (simge != null) ...[Ikon(simge, boy: 18, renk: Colors.white), const SizedBox(width: 8)], Text(yazisi, style: tip(14.5, w6, Colors.white))])));
   Widget _alt(String yazi, Widget bag) => FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [Text(yazi, style: tip(15, FontWeight.w400, yaziAcik)), bag]));
+}
+
+class _Cizgi extends StatelessWidget {
+  const _Cizgi();
+  @override
+  Widget build(BuildContext context) => Container(height: 1.2, color: koyuYesil.withValues(alpha: .2));
 }
 
 class _Sosyal extends StatelessWidget {
   const _Sosyal(this.ad);
   final String ad;
   @override
-  Widget build(BuildContext context) => Dokun(etiket: c('{ad} ile devam et', {'ad': ad}), kucul: .985, basinca: () => haber(c('{ad} ile giriş yakında açılacak.', {'ad': ad})), child: Container(
-        height: 51, decoration: const Kabartma.cam(),
-        child: Stack(alignment: Alignment.center, children: [
-          Align(alignment: Alignment.centerLeft, child: Container(width: 37, height: 37, margin: const EdgeInsets.only(left: 7), alignment: Alignment.center, decoration: const BoxDecoration(color: Colors.white, shape: BoxShape.circle), child: Marka(ad, boy: 18))),
-          Padding(padding: const EdgeInsets.symmetric(horizontal: 52), child: FittedBox(fit: BoxFit.scaleDown, child: Text(c('{ad} ile devam et', {'ad': ad}), style: tip(16, w6)))),
-        ]),
+  Widget build(BuildContext context) => Dokun(etiket: c('{ad} ile devam et', {'ad': ad}), kucul: .97, basinca: () => haber(c('{ad} ile giriş yakında açılacak.', {'ad': ad})), child: Container(
+        height: 52, padding: const EdgeInsets.symmetric(horizontal: 12), alignment: Alignment.center, decoration: const Kabartma.cam(),
+        child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [Marka(ad, boy: 20), const SizedBox(width: 8), Text(ad, style: tip(15, w6))])),
       ));
 }
 

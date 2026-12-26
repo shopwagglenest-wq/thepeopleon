@@ -14,14 +14,15 @@ Path fircaYolu(double en, double f) {
 }
 
 class Baslik {
-  Baslik(String metin, this.boy, {TextScaler olcek = TextScaler.noScaling, this.ortada = false}) {
+  Baslik(String metin, this.boy, {TextScaler olcek = TextScaler.noScaling, this.ortada = false, this.renk = Colors.white, this.izRengi = firca_}) {
     for (final (i, p) in metin.split(RegExp(r'\[\[|\]\]')).indexed) {
-      for (final s in p.split('\n')) { if (s.trim().isNotEmpty) satir.add((TextPainter(text: TextSpan(text: s.trim(), style: baslikYazi(boy, Colors.white)), textDirection: TextDirection.ltr, textScaler: olcek)..layout(), i.isOdd, s.trim())); }
+      for (final s in p.split('\n')) { if (s.trim().isNotEmpty) satir.add((TextPainter(text: TextSpan(text: s.trim(), style: baslikYazi(boy, renk)), textDirection: TextDirection.ltr, textScaler: olcek)..layout(), i.isOdd, s.trim())); }
     }
     _olcek = olcek;
   }
   final double boy;
   final bool ortada;
+  final Color renk, izRengi; // düz satırın ve fırça izinin rengi
   late final TextScaler _olcek;
   final satir = <(TextPainter, bool, String)>[];
   double get en => satir.fold(1, (a, s) => max(a, s.$1.width));
@@ -35,9 +36,9 @@ class Baslik {
       final x = ortada ? (en - p.width) / 2 : 0.0, f = _olcek.scale(boy);
       if (firca && iz > 0) {
         final taban = y + p.computeDistanceToActualBaseline(TextBaseline.alphabetic);
-        t..save()..translate(x, taban)..drawPath(fircaYolu(p.width, f), Paint()..color = firca_.withValues(alpha: iz))..restore();
+        t..save()..translate(x, taban)..drawPath(fircaYolu(p.width, f), Paint()..color = izRengi.withValues(alpha: iz))..restore();
       }
-      if (firca && iz > 0) { (TextPainter(text: TextSpan(text: s, style: baslikYazi(boy, Color.lerp(Colors.white, yazi, iz)!)), textDirection: TextDirection.ltr, textScaler: _olcek)..layout()).paint(t, Offset(x, y)); } else { p.paint(t, Offset(x, y)); }
+      if (firca && iz > 0) { (TextPainter(text: TextSpan(text: s, style: baslikYazi(boy, Color.lerp(renk, yazi, iz)!)), textDirection: TextDirection.ltr, textScaler: _olcek)..layout()).paint(t, Offset(x, y)); } else { p.paint(t, Offset(x, y)); }
       y += p.height;
     }
   }
@@ -45,13 +46,14 @@ class Baslik {
 const firca_ = Color(0xFFECE4CF);
 
 class Firca extends StatelessWidget {
-  const Firca(this.metin, {super.key, required this.boy, this.ortada = false});
+  const Firca(this.metin, {super.key, required this.boy, this.ortada = false, this.renk = Colors.white, this.iz = firca_});
+  final Color renk, iz;
   final bool ortada;
   final String metin;
   final double boy;
   @override
   Widget build(BuildContext context) {
-    final b = Baslik(metin, boy, olcek: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15), ortada: ortada);
+    final b = Baslik(metin, boy, olcek: MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.15), ortada: ortada, renk: renk, izRengi: iz);
     // Sığmayan başlık, saçak payıyla birlikte küçülür
     return Semantics(header: true, label: b.metin, child: LayoutBuilder(builder: (context, k) { final o = min(1.0, k.maxWidth / (b.en + boy * .6)); return CustomPaint(size: Size(b.en * o, b.yukseklik * o), painter: _Boya(b, o)); }));
   }
