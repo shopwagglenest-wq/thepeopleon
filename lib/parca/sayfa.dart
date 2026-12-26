@@ -244,7 +244,7 @@ class Iskelet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     Widget kutu(double w, double h, [double r = 8]) => Container(width: w, height: h, decoration: BoxDecoration(color: const Color(0x26526E58), borderRadius: BorderRadius.circular(r)));
-    return TweenAnimationBuilder(tween: Tween(begin: 0.0, end: 1.0), duration: const Duration(milliseconds: 700), curve: const Interval(.35, 1), builder: (_, v, cocuk) => Opacity(opacity: v, child: cocuk), child: Padding(
+    return TweenAnimationBuilder(tween: Tween(begin: 0.0, end: 1.0), duration: const Duration(milliseconds: 700), curve: const Interval(.35, 1), builder: (_, v, cocuk) => Opacity(opacity: v, child: cocuk), child: SingleChildScrollView(physics: const NeverScrollableScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(kenar, 26, kenar, 0),
       child: Column(children: [for (var i = 0; i < 6; i++) Padding(padding: const EdgeInsets.only(bottom: 24), child: Row(children: [kutu(50, 50, 25), const SizedBox(width: 14), Column(crossAxisAlignment: CrossAxisAlignment.start, children: [kutu(150.0 + (i * 37) % 60, 13), const SizedBox(height: 9), kutu(100.0 + (i * 53) % 70, 11)])]))]),
     ));
