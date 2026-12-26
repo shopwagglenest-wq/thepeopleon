@@ -13,10 +13,10 @@ import 'kabartma.dart';
 import 'parca.dart';
 
 class Alan {
-  Alan(this.ad, this.etiket, {this.tur = 'yazi', this.deger, this.gerekli = true, this.secenek, this.enCok, this.goster});
+  Alan(this.ad, this.etiket, {this.tur = 'yazi', this.deger, this.gerekli = true, this.secenek, this.enCok, this.goster, this.istege = true});
   final String ad, etiket, tur; // yazi, eposta, tel, sayi, metin, gun, saat, secim, coklu, kutu, dosya, not
   dynamic deger;
-  final bool gerekli;
+  final bool gerekli, istege; // istege: boş geçilebilen alanda bunu yazar, sayfa bunu zaten söylüyorsa kapatılır
   final Map<String, String>? secenek;
   final int? enCok;
   final bool Function(Map<String, dynamic> v)? goster;
@@ -290,7 +290,7 @@ class _FormState extends State<Form_> {
         return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(a.etiket, style: tip(16, w6)), const SizedBox(height: 10), Wrap(spacing: 8, runSpacing: 8, children: [for (final e in a.secenek!.entries) Dokun(basinca: () { titre(); setState(() => secili.contains(e.key) ? secili.remove(e.key) : secili.add(e.key)); }, secili: secili.contains(e.key), child: Container(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9), decoration: BoxDecoration(color: secili.contains(e.key) ? yesil : Colors.white, borderRadius: BorderRadius.circular(20)), child: Text(e.value, style: tip(14, w5, secili.contains(e.key) ? Colors.white : yazi))))])]);
     }
     return Giris(
-      hata: widget.hata[a.ad], etiket: a.gerekli ? a.etiket : '${a.etiket} (${c('isteğe bağlı')})', kalem: _kalem.putIfAbsent(a.ad, () => TextEditingController(text: '${v[a.ad] ?? ''}')), satir: a.tur == 'metin' ? 4 : 1, enCok: a.enCok ?? (a.tur == 'metin' ? 1000 : 200), sayisal: a.tur == 'sayi',
+      hata: widget.hata[a.ad], etiket: a.gerekli || !a.istege ? a.etiket : '${a.etiket} (${c('isteğe bağlı')})', kalem: _kalem.putIfAbsent(a.ad, () => TextEditingController(text: '${v[a.ad] ?? ''}')), satir: a.tur == 'metin' ? 4 : 1, enCok: a.enCok ?? (a.tur == 'metin' ? 1000 : 200), sayisal: a.tur == 'sayi',
       tur: switch (a.tur) { 'eposta' => TextInputType.emailAddress, 'tel' => TextInputType.phone, 'sayi' => TextInputType.number, _ => a.ad == 'ad' ? TextInputType.name : TextInputType.text }, degisti: (s) { v[a.ad] = s; widget.degisti?.call(); },
     );
   }

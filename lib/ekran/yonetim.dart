@@ -37,7 +37,7 @@ class BelgeListesi extends StatelessWidget {
   const BelgeListesi({super.key});
   void _form([J? t]) => formAc(baslik: t == null ? c('Yeni belge') : c('Belgeyi düzenle'), dugme: t == null ? c('Belgeyi ekle') : c('Kaydet'), alanlar: [
         Alan('ad', c('Belgenin Türkçe adı'), deger: t?['ad'], enCok: 80), Alan('ulkeler', c('İsteyen ülkeler'), tur: 'coklu', secenek: ulkeSecenek(), deger: t == null ? <String>[] : [...t['ulkeler']]), Alan('_', c('Hiçbirini seçmezseniz belge bütün ülkelerden istenir.'), tur: 'not'),
-        for (final e in diller.entries.skip(1)) Alan(e.key, e.value, gerekli: false, deger: (t?['ceviri'] as Map?)?[e.key], enCok: 80), Alan('_2', c('Boş bıraktığınız dilde Türkçe adı görünür.'), tur: 'not'), Alan('otel', c('Otel de bu belgeyi görebilsin'), tur: 'kutu', deger: t?['otel'] ?? false),
+        for (final e in diller.entries.skip(1)) Alan(e.key, e.value, gerekli: false, istege: false, deger: (t?['ceviri'] as Map?)?[e.key], enCok: 80), Alan('_2', c('Boş bıraktığınız dilde Türkçe adı görünür.'), tur: 'not'), Alan('otel', c('Otel de bu belgeyi görebilsin'), tur: 'kutu', deger: t?['otel'] ?? false),
       ], gonder: (v) async { await sunucu.gonder('/belge-turleri${t == null ? '' : '/${t['kod']}'}', {for (final e in v.entries) if (!e.key.startsWith('_')) e.key: e.value, 'otel': v['otel'] == true}); haber(c('Belge listesi güncellendi.')); yenileHepsi(); });
   @override
   Widget build(BuildContext context) => Veriyle(anahtar: 'belgeturleri', baslik: c('Belge Listesi'), kose: 28, getir: () => sunucu.al('/belge-turleri'), ciz: (context, d, yenile) => Sayfa(baslik: c('Belge Listesi'), kose: 28, yenile: yenile, sag: Yuvarlak('arti', etiket: c('Yeni belge'), zemin: gece, basinca: _form), icerik: [
@@ -45,7 +45,7 @@ class BelgeListesi extends StatelessWidget {
         SliverList.list(children: [for (final t in (d['liste'] as List).cast<J>()) () {
           Future<void> durum() async { await sunucu.gonder('/belge-turleri/${t['kod']}/durum'); haber(c('Belge listesi güncellendi.')); yenileHepsi(); }
           final acik = t['aktif'] == true, u = (t['ulkeler'] as List);
-          return Satir(bas: Container(width: 50, height: 50, alignment: Alignment.center, decoration: acik ? const Kabartma.nane() : const Kabartma.sonuk(), child: Ikon('dosya', boy: 25, renk: acik ? koyuYesil : yaziAcik)), baslik: belgeAdi(t), alt: t['kod'] == 'cv' ? c('Her zaman istenir') : u.isEmpty ? c('Bütün ülkeler') : u.map((k) => ulke(k)).join(', '), altSatir: 2,
+          return Satir(bas: Container(width: 50, height: 50, alignment: Alignment.center, decoration: acik ? const Kabartma.nane() : const Kabartma.sonuk(), child: Ikon(belgeSimge({'tur': t['kod']}), boy: 25, renk: acik ? koyuYesil : yaziAcik)), baslik: belgeAdi(t), alt: t['kod'] == 'cv' ? c('Her zaman istenir') : u.isEmpty ? c('Bütün ülkeler') : u.map((k) => ulke(k)).join(', '), altSatir: 2,
               sag: !acik ? Etiket(c('İstenmiyor'), tur: 'kotu') : t['otel'] == true ? Etiket(c('Otel görür')) : null,
               basinca: t['kod'] == 'cv' ? null : () => menuAc(belgeAdi(t), [if (acik) ('kalem', c('Düzenle'), () => _form(t), false), ('kapali', acik ? c('Listeden çıkar') : c('Listeye al'), () => acik ? eminMi(c('Listeden çıkar'), c('{ad} artık adaylardan istenmeyecek. Yüklenmiş dosyalar silinmez. Kalan belgeleri tamam olan adaylar vize adımına geçer.', {'ad': belgeAdi(t)}), durum) : dene(durum), acik)]));
         }()]),
@@ -57,7 +57,7 @@ class Ayarlar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Veriyle(anahtar: 'ayarlar', baslik: c('Site Ayarları'), kose: 28, getir: () => sunucu.al('/ayarlar'), ciz: (context, d, yenile) {
         final a = d['ayar'] as J;
-        Alan al(String k, String e, {String tur = 'yazi', bool g = false}) => Alan(k, e, tur: tur, gerekli: g, deger: a[k]);
+        Alan al(String k, String e, {String tur = 'yazi', bool g = false}) => Alan(k, e, tur: tur, gerekli: g, istege: false, deger: a[k]);
         return FormSayfasi(baslik: c('Site Ayarları'), on: [
           for (final (k, ad) in [('kvkk', 'KVKK Metni'), ('cerez', 'Çerez Politikası')]) kutu(Satir(bas: const Yuvarlak('dosya', etiket: '', zemin: soluk, renk: koyuYesil), baslik: c(ad), sag: const Ikon('ok', boy: 16, renk: yaziAcik), basinca: () => git(Yasal(k, c(ad))))), const SliverToBoxAdapter(child: SizedBox(height: 10)),
         ], alanlar: [

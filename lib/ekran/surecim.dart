@@ -6,6 +6,7 @@ import '../arac.dart';
 import '../oturum.dart';
 import '../parca/alan.dart';
 import '../parca/butun.dart';
+import '../parca/dalga.dart';
 import '../parca/ikon.dart';
 import '../parca/kabartma.dart';
 import '../parca/parca.dart';
@@ -27,7 +28,6 @@ const _soz = {
   'bakanlik': 'Çalışma izniniz değerlendiriliyor.', 'izin': 'Çalışma izniniz onaylandı. Uçuşunuz planlanıyor.', 'ret': 'Çalışma izni başvurunuz reddedildi.', 'ucus': 'Uçuşunuz hazır. Türkiye sizi bekliyor.', 'cikti': 'Süreciniz sonlandırıldı.',
 };
 
-String belgeSimge(J b) => const {'pasaport': 'pasaport', 'kimlik': 'pasaport', 'diploma': 'diploma', 'adli': 'adli', 'saglik': 'saglik', 'ek_sertifika': 'muhur', 'ek_dil': 'dil'}[b['tur']] ?? 'dosya';
 Future<dynamic> _al() => sunucu.al('/adaylar/${oturum.ben!['aday_id']}');
 bool _bitti(J a) => a['isbasi'] != null || a['asama'] == 'cikti';
 // Adaydan beklenenler: önce geri çevrilenler, sonra hiç yüklenmeyenler
@@ -210,21 +210,11 @@ class _HalkaBoya extends CustomPainter {
   bool shouldRepaint(_HalkaBoya o) => o.t != t || o.tamam != tamam || o.bekler != bekler || o.hepsi != hepsi;
 }
 
-// İnceleme sürüyor: ince çizgide gidip gelen yeşil
-class _Akis extends StatefulWidget {
+// İnceleme sürüyor: ince çizgide gidip gelen yeşil. Dalgaların saatiyle çalışır.
+class _Akis extends StatelessWidget {
   const _Akis();
   @override
-  State<_Akis> createState() => _AkisState();
-}
-
-class _AkisState extends State<_Akis> with SingleTickerProviderStateMixin {
-  late final _an = AnimationController(vsync: this, duration: const Duration(milliseconds: 1900));
-  @override
-  void didChangeDependencies() { super.didChangeDependencies(); if (MediaQuery.disableAnimationsOf(context)) { _an..stop()..value = .5; } else if (!_an.isAnimating) { _an.repeat(reverse: true); } }
-  @override
-  void dispose() { _an.dispose(); super.dispose(); }
-  @override
-  Widget build(BuildContext context) => Container(height: 4, decoration: BoxDecoration(color: soluk, borderRadius: BorderRadius.circular(2)), child: AnimatedBuilder(animation: _an, builder: (_, _) => Align(alignment: Alignment(Curves.easeInOut.transform(_an.value) * 2 - 1, 0), child: const FractionallySizedBox(widthFactor: .42, heightFactor: 1, child: DecoratedBox(decoration: BoxDecoration(color: yesil, borderRadius: BorderRadius.all(Radius.circular(2))))))));
+  Widget build(BuildContext context) => Container(height: 4, decoration: BoxDecoration(color: soluk, borderRadius: BorderRadius.circular(2)), child: ValueListenableBuilder(valueListenable: DalgaSaati.an, builder: (_, z, cocuk) => Align(alignment: Alignment(-cos(z * pi / 1.9), 0), child: cocuk), child: const FractionallySizedBox(widthFactor: .42, heightFactor: 1, child: DecoratedBox(decoration: BoxDecoration(color: yesil, borderRadius: BorderRadius.all(Radius.circular(2)))))));
 }
 
 // Adayın kendi isteğiyle eklediği belge: önce türü, sonra nereden alınacağı

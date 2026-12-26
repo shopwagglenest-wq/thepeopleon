@@ -88,6 +88,7 @@ Future<void> belgeAc(String yol) => dene(() async {
       final f = await sunucu.indir(yol), r = await OpenFilex.open(f.path);
       if (r.type != ResultType.done) throw Hata(c('Bu dosyayı açacak uygulama bulunamadı.'));
     });
+String belgeSimge(J b) => const {'pasaport': 'pasaport', 'kimlik': 'pasaport', 'diploma': 'diploma', 'adli': 'adli', 'saglik': 'saglik', 'ek_sertifika': 'muhur', 'ek_dil': 'dil'}[b['tur']] ?? 'dosya';
 String belgeAdi(J b) => (b['ceviri'] as Map?)?[dil] as String? ?? c(b['ad']);
 
 Future<void> linkGoster(String yol, {String? baslik, String? aciklama}) async {

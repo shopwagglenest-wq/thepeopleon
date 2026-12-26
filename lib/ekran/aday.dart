@@ -38,7 +38,9 @@ class AdayEkrani extends StatelessWidget {
   Widget build(BuildContext context) => Veriyle(anahtar: 'aday$id', baslik: on['ad'], kose: 30, alt: on['pozisyon'] == null || on['ulke'] == null ? '\u00a0' : isYeri(on), yuz: BuyukYuz(Yuz.k(on, boy: 90)), getir: () => sunucu.al('/adaylar/$id'), ciz: (context, d, yenile) {
         final a = d['aday'] as J, sorumlu = ['admin', 'acenta'].contains(oturum.rol), islemler = (d['islemler'] as List).cast<J>(), isler = islemler.where((x) => x['olumsuz'] != true).toList(), belgeler = (d['belgeler'] as List).cast<J>(), gecmis = (d['gecmis'] as List).cast<J>(), kanallar = d['kanallar'] as List;
         final otelTel = '${a['otel_tel'] ?? ''}', tel = '${a['telefon'] ?? ''}', gecince = !['basvuru', 'mulakat', 'otel'].contains(a['asama']);
-        final Widget? dip = isler.isNotEmpty ? Dugme(c(isler.first['ad']), simge: asamaIkon[a['asama']], is_: () { _islem(isler.first, d); })
+        final ret = islemler.where((x) => ['reddet', 'ret'].any('${x['kod']}'.contains)).firstOrNull; // kararı veren kişi iki seçeneği de yan yana görür
+        final onay = isler.isEmpty ? null : Dugme(c(isler.first['ad']), simge: asamaIkon[a['asama']], is_: () { _islem(isler.first, d); });
+        final Widget? dip = onay != null ? ret == null ? onay : Row(children: [Expanded(flex: 3, child: onay), const SizedBox(width: 10), Expanded(flex: 2, child: Dugme(c('Reddet'), renk: pembe, yaziRengi: kirmizi, is_: () { _islem(ret, d); }))])
             : oturum.admin && a['asama'] == 'otel' && otelTel.isNotEmpty ? Dugme(c('Oteli ara'), simge: 'telefon', is_: () => ara(otelTel)) : null;
         final kisayol = <(String, String, VoidCallback)>[
           if (tel.isNotEmpty) ('telefon', c('Ara'), () => ara(tel)),
@@ -53,7 +55,7 @@ class AdayEkrani extends StatelessWidget {
           if (oturum.admin && otelTel.isNotEmpty) ('telefon', c('Oteli ara'), () => ara(otelTel), false),
           if (oturum.admin && '${a['acenta_tel'] ?? ''}'.isNotEmpty) ('telefon', c('Acentayı ara'), () => ara(a['acenta_tel']), false),
           if (sorumlu && gecince && (d['hesap'] != 'acik' || oturum.admin)) ('baglanti', c('Davet bağlantısı al'), () => dene(() async => linkGoster((await sunucu.gonder('/adaylar/$id/davet'))['adres'])), false),
-          for (final x in islemler.where((x) => x['olumsuz'] == true)) ('ret', c(x['ad']), () => _islem(x, d), true),
+          for (final x in islemler.where((x) => x['olumsuz'] == true && (x != ret || onay == null))) ('ret', c(x['ad']), () => _islem(x, d), true),
           if (d['sil'] == true) ('cop', c('Adayı sil'), () => adaySil(a, () => gezgin.currentState!.pop()), true),
         ];
         return Sayfa(
@@ -151,7 +153,7 @@ class BelgeSatiri extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final durum = b['durum'] as String?, admin = oturum.admin, yukler = aday != null && ['admin', 'acenta'].contains(oturum.rol) && durum != 'onay' && !(admin && durum == 'bekliyor');
-    final (z, r, s) = switch (durum) { 'onay' => (const Kabartma.cam(), koyuYesil, 'tik'), 'ret' => (const Kabartma.pembe(), kirmizi, 'kapat'), 'bekliyor' => (const Kabartma.uyari(), sariKoyu, 'bekle'), _ => (const Kabartma.sonuk(), yaziAcik, 'dosya') };
+    final (z, r, s) = switch (durum) { 'onay' => (const Kabartma.cam(), koyuYesil, 'tik'), 'ret' => (const Kabartma.pembe(), kirmizi, 'kapat'), 'bekliyor' => (const Kabartma.uyari(), sariKoyu, 'bekle'), _ => (const Kabartma.sonuk(), yaziAcik, belgeSimge(b)) };
     return Butun(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9), child: Column(children: [
       Row(children: [
         Container(width: 42, height: 42, alignment: Alignment.center, decoration: z, child: durum == 'onay' ? const TikCiz(boy: 22) : Ikon(s, boy: 22, renk: r)), const SizedBox(width: 13),

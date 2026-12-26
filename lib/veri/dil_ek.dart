@@ -1,6 +1,9 @@
 // by-code yuEZ
 // Uygulamaya özel metinler: Türkçesi, sonra en, ru, de, pl
 const ek = <String, List<String>>{
+  'Giriş tamamlanamadı. Lütfen tekrar deneyin.': ['Sign-in could not be completed. Please try again.', 'Не удалось завершить вход. Попробуйте ещё раз.', 'Die Anmeldung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut.', 'Nie udało się dokończyć logowania. Spróbuj ponownie.'],
+  'Bu hesabın doğrulanmış bir e-posta adresi yok. E-postanızla giriş yapın.': ['This account has no verified email address. Sign in with your email.', 'У этого аккаунта нет подтверждённого адреса эл. почты. Войдите по эл. почте.', 'Dieses Konto hat keine bestätigte E-Mail-Adresse. Melden Sie sich mit Ihrer E-Mail an.', 'To konto nie ma potwierdzonego adresu e-mail. Zaloguj się e-mailem.'],
+  'Hesabınız kapalı. The PeopleOn ile iletişime geçin.': ['Your account is closed. Please contact The PeopleOn.', 'Ваш аккаунт закрыт. Свяжитесь с The PeopleOn.', 'Ihr Konto ist geschlossen. Bitte kontaktieren Sie The PeopleOn.', 'Twoje konto jest zamknięte. Skontaktuj się z The PeopleOn.'],
   'Yüz tanıma ile giriş': ['Face login', 'Вход по лицу', 'Anmeldung per Gesicht', 'Logowanie twarzą'],
   'Yüzünüzle açın': ['Unlock with your face', 'Разблокируйте лицом', 'Mit dem Gesicht entsperren', 'Odblokuj twarzą'],
   'Yüz tanıma ile giriş kapandı.': ['Face login is off.', 'Вход по лицу выключен.', 'Anmeldung per Gesicht ist aus.', 'Logowanie twarzą wyłączone.'],

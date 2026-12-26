@@ -28,8 +28,8 @@ class _SurguluState extends State<SurguluSatir> with SingleTickerProviderStateMi
     if (_gidiyor) return;
     _gidiyor = true;
     titre();
-    await _an.animateTo(1, curve: egri);
-    if (mounted) await widget.ac();
+    _an.animateTo(1, curve: egri); // sayfa hemen istenir, düğme bu sırada uzar
+    await widget.ac();
     await Future<void>.delayed(const Duration(milliseconds: 450)); // yeni sayfa üstünü örtene kadar açık kalır
     if (mounted) await _an.animateBack(0, curve: egri);
     _gidiyor = false;
@@ -76,8 +76,8 @@ class _SurguluKartState extends State<SurguluKart> with SingleTickerProviderStat
     if (_gidiyor) return;
     _gidiyor = true;
     titre();
-    await _an.animateTo(1, curve: egri);
-    if (mounted) widget.ac();
+    _an.animateTo(1, curve: egri);
+    widget.ac();
     await Future<void>.delayed(const Duration(milliseconds: 450));
     if (mounted) _an.value = 0;
     _gidiyor = false;

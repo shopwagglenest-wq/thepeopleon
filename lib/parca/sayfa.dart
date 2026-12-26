@@ -69,7 +69,7 @@ class _SayfaState extends State<Sayfa> with SingleTickerProviderStateMixin {
     if (_yenileniyor || widget.yenile == null) return;
     titre();
     setState(() => _yenileniyor = true);
-    await Future.wait([widget.yenile!(), Future.delayed(const Duration(milliseconds: 700))]);
+    await Future.wait([widget.yenile!(), Future.delayed(const Duration(milliseconds: 500))]);
     if (mounted) setState(() => _yenileniyor = false);
   }
 
@@ -319,9 +319,9 @@ class _Yol<T> extends PageRoute<T> {
   @override
   String? get barrierLabel => null;
   @override
-  Duration get transitionDuration => const Duration(milliseconds: 420);
+  Duration get transitionDuration => const Duration(milliseconds: 360);
   @override
-  Duration get reverseTransitionDuration => const Duration(milliseconds: 340);
+  Duration get reverseTransitionDuration => const Duration(milliseconds: 300);
   @override
   Widget buildPage(BuildContext context, Animation<double> a, Animation<double> b) => ekran;
   @override

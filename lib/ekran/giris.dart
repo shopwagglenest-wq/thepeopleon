@@ -16,6 +16,7 @@ import '../parca/ikon.dart';
 import '../parca/kabartma.dart';
 import '../parca/logo.dart';
 import '../parca/parca.dart';
+import '../sosyal.dart';
 import '../sunucu.dart';
 import '../tema.dart';
 import 'tanitim.dart';
@@ -30,6 +31,7 @@ class _Bolum {
 const _bolum = {
   'giris': _Bolum(false, 252, 'Doğru insan, [[doğru işletme]]', 'Giriş yapın, sürecinizi adım adım takip edin.', 'Giriş yap', {'eposta', 'sifre', 'unuttum', 'sosyal', 'uye'}),
   'uyelik': _Bolum(true, 204, 'Yeni bir [[başlangıç]]', 'Hesabınızı bir dakikada oluşturun.', 'Hesap oluştur', {'ad', 'eposta', 'kvkk', 'sosyal', 'donus'}),
+  'katil': _Bolum(true, 204, 'Yeni bir [[başlangıç]]', '', 'Hesap oluştur', {'ad', 'kvkk', 'donus'}), // Google ya da LinkedIn ile ilk gelen
   'sifre': _Bolum(false, 272, 'Şifrenizi [[yenileyelim]]', 'E-postanızı yazın, size bağlantı gönderelim.', 'Bağlantı gönder', {'bosluk', 'eposta', 'donus'}),
   'kod': _Bolum(false, 272, 'Güvenlik [[kodunuz]]', 'Telefonunuzdaki 6 haneli kod', 'Giriş yap', {'bosluk', 'kod', 'donus'}),
   'belirle': _Bolum(true, 204, 'Şifrenizi [[belirleyin]]', 'En az 10 karakter kullanın.', 'Şifreyi kaydet', {'sifre'}),
@@ -57,6 +59,8 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
   String? _uyari;
   Map<String, String> _hata = const {};
   bool _tanitim = false, _kvkk = false, _uyelikten = false;
+  J? _bilet; // Google ya da LinkedIn dönüşü
+  String _biletEposta = '';
   Timer? _sayac;
   int _kalan = 0;
 
@@ -88,6 +92,7 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
   void _git(String ad) {
     if (ad == _ad || _gec.isAnimating) return;
     FocusScope.of(context).unfocus();
+    if (ad != 'kod' && ad != 'katil') _bilet = null;
     if (ad == 'belirle' || _ad == 'belirle') _k['sifre']!.clear();
     if (_kay.hasClients && _kay.offset > 0) _kay.animateTo(0, duration: const Duration(milliseconds: 300), curve: egri);
     setState(() { _once = _ad; _ad = ad; _uyari = null; _hata = const {}; });
@@ -115,6 +120,8 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
     if (e.isNotEmpty) { _titre.forward(from: 0); return; }
     try {
       switch (_ad) {
+        case 'katil': await _hesapla({'ad': _v('ad'), 'kvkk': 'on'});
+        case 'kod' when _bilet != null: await _hesapla({'kod': _v('kod')});
         case 'giris' || 'kod':
           final r = await sunucu.gonder('/giris', {'eposta': _v('eposta'), 'sifre': _v('sifre'), if (_ad == 'kod') 'kod': _v('kod')});
           if (r['kod'] == true) { _git('kod'); return; }
@@ -139,6 +146,25 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
       setState(() => _uyari = e.mesaj);
       _titre.forward(from: 0);
     }
+  }
+  Future<void> _sosyal(String ad) async {
+    FocusScope.of(context).unfocus();
+    setState(() { _uyari = null; _hata = const {}; });
+    try {
+      final b = await Sosyal.ac(ad);
+      if (b == null || !mounted) return;
+      _bilet = b;
+      await _hesapla(const {});
+    } on Hata catch (e) { haber(e.mesaj, kotu: e.kod != 1); }
+  }
+  // Hesabı olan girer. İki adımlı giriş açıksa kod, ilk kez geliyorsa onay istenir.
+  Future<void> _hesapla(J ek) async {
+    final r = await sunucu.gonder('/sosyal/bitir', {...?_bilet, ...ek});
+    if (!mounted) return;
+    if (r['kod'] == true) { _git('kod'); return; }
+    if (r['kvkk'] == true) { _k['ad']!.text = '${r['ad'] ?? ''}'; _biletEposta = '${r['eposta'] ?? ''}'; _git('katil'); return; }
+    await oturum.kimim();
+    await _bitir();
   }
   // Bağlantı isteği. Yeniden istemek için bir dakika beklenir.
   Future<String?> _iste() async {
@@ -175,7 +201,7 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
   Widget build(BuildContext context) {
     final g = MediaQuery.sizeOf(context), pay = MediaQuery.paddingOf(context), klavye = MediaQuery.viewInsetsOf(context).bottom, b = _bolum[_ad]!, o = _bolum[_once]!, tanidik = _ad == 'giris' && oturum.kisi != null;
     final baslik = tanidik ? c('Merhaba {ad}', {'ad': '[[${'${oturum.kisi!['ad']}'.split(' ').first}]]'}) : c(b.baslik);
-    final alt = tanidik ? c('Kaldığınız yerden devam edin.') : _ad == 'posta' ? (_uyelikten ? c('Şifrenizi belirleyeceğiniz bağlantıyı gönderdik.') : c('Şifre yenileme bağlantısını gönderdik.')) : c(b.alt);
+    final alt = tanidik ? c('Kaldığınız yerden devam edin.') : _ad == 'posta' ? (_uyelikten ? c('Şifrenizi belirleyeceğiniz bağlantıyı gönderdik.') : c('Şifre yenileme bağlantısını gönderdik.')) : _ad == 'katil' ? _biletEposta : c(b.alt);
     final kisa = g.height < 700, daralt = kisa ? 38.0 : 0.0, dip = max(klavye, pay.bottom) + 14;
     return PopScope(
       canPop: _ad == 'giris', onPopInvokedWithResult: (oldu, _) { if (!oldu) _git('giris'); },
@@ -214,17 +240,17 @@ class _GirisState extends State<GirisEkrani> with TickerProviderStateMixin {
                   ]))),
                   _parca('kvkk', 3, Padding(padding: const EdgeInsets.only(bottom: 10), child: Isaret(metin: c('Kişisel verilerimin işe yerleştirme amacıyla işlenmesini onaylıyorum.'), acik: _kvkk, hata: _hata['kvkk'], degis: (v) => setState(() { _kvkk = v; _hata = {..._hata}..remove('kvkk'); }), bag: c('Aydınlatma metni'), baginca: () => launchUrl(Uri.parse('$adres${kvkkYolu[dil]}'), mode: LaunchMode.externalApplication)))),
                   Uyari(_uyari),
-                  _gelis(4, AnimatedBuilder(animation: _titre, builder: (_, cocuk) => Transform.translate(offset: Offset(sin(_titre.value * pi * 5) * 7 * (1 - _titre.value), 0), child: cocuk), child: Dugme(c(b.dugme), key: _dugme, boy: 54, enAz: _ad == 'posta' ? 0 : 750, is_: _ad == 'posta' ? _postaAc : _gonder))),
+                  _gelis(4, AnimatedBuilder(animation: _titre, builder: (_, cocuk) => Transform.translate(offset: Offset(sin(_titre.value * pi * 5) * 7 * (1 - _titre.value), 0), child: cocuk), child: Dugme(c(b.dugme), key: _dugme, boy: 54, enAz: _ad == 'posta' ? 0 : 420, is_: _ad == 'posta' ? _postaAc : _gonder))),
                   _parca('tekrar', 5, Padding(padding: const EdgeInsets.only(top: 14), child: Center(child: Dokun(basinca: _kalan > 0 ? null : _tekrar, child: Padding(padding: const EdgeInsets.all(10), child: Text(_kalan > 0 ? '${c('Tekrar gönder')} (0:${'$_kalan'.padLeft(2, '0')})' : c('Tekrar gönder'), style: tip(15, w6, _kalan > 0 ? yaziAcik : koyuYesil))))))),
                   _parca('sosyal', 5, Column(children: [
                     Padding(padding: EdgeInsets.symmetric(vertical: g.height < 620 ? 3 : kisa ? 11 : 16), child: Row(children: [const Expanded(child: _Cizgi()), Padding(padding: const EdgeInsets.symmetric(horizontal: 14), child: Text(c('ya da'), style: tip(14.5, w5, yaziAcik))), const Expanded(child: _Cizgi())])),
-                    Row(children: [for (final (i, m) in const ['Google', 'Apple', 'LinkedIn'].indexed) ...[if (i > 0) const SizedBox(width: 9), Expanded(child: _Sosyal(m))]]),
+                    Row(children: [for (final (i, m) in const ['Google', 'Apple', 'LinkedIn'].indexed) ...[if (i > 0) const SizedBox(width: 9), Expanded(child: _Sosyal(m, () => _sosyal(m)))]]),
                     const SizedBox(height: 10),
                   ])),
                 ]),
                 Column(children: [
                   _parca('uye', 6, _alt(c('Henüz hesabınız yok mu?'), _bag(c('Hesap oluştur'), () => _git('uyelik'), yazi))),
-                  _parca('donus', 6, _alt(_ad == 'uyelik' ? c('Zaten hesabınız var mı?') : c('Şifrenizi hatırladınız mı?'), _bag(c('Giriş yap'), () => _git('giris'), yazi))),
+                  _parca('donus', 6, _alt(_ad == 'uyelik' || _ad == 'katil' ? c('Zaten hesabınız var mı?') : c('Şifrenizi hatırladınız mı?'), _bag(c('Giriş yap'), () => _git('giris'), yazi))),
                 ]),
               ]))),
             )),
@@ -257,10 +283,11 @@ class _Cizgi extends StatelessWidget {
 }
 
 class _Sosyal extends StatelessWidget {
-  const _Sosyal(this.ad);
+  const _Sosyal(this.ad, this.basinca);
   final String ad;
+  final VoidCallback basinca;
   @override
-  Widget build(BuildContext context) => Dokun(etiket: c('{ad} ile devam et', {'ad': ad}), kucul: .97, basinca: () => haber(c('{ad} ile giriş yakında açılacak.', {'ad': ad})), child: Container(
+  Widget build(BuildContext context) => Dokun(etiket: c('{ad} ile devam et', {'ad': ad}), kucul: .97, basinca: basinca, child: Container(
         height: 52, padding: const EdgeInsets.symmetric(horizontal: 12), alignment: Alignment.center, decoration: const Kabartma.cam(),
         child: FittedBox(fit: BoxFit.scaleDown, child: Row(mainAxisSize: MainAxisSize.min, children: [Marka(ad, boy: 20), const SizedBox(width: 8), Text(ad, style: tip(15, w6))])),
       ));

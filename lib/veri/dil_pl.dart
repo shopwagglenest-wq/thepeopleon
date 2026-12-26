@@ -165,7 +165,7 @@ const sozluk = <String, String>{
   'Tekrar yükle': 'Prześlij ponownie',
   'Telefon': 'Telefon',
   'Transfer ve lojman planlandı': 'Zaplanowano transfer i zakwaterowanie',
-  'Transfer ve lojmanı planla': 'Zaplanuj transfer i zakwaterowanie',
+  'Transfer ve lojmanı planla': 'Zaplanuj transfer i nocleg',
   'Tüm belgeler onaylanınca aday kendiliğinden vize adımına geçer.': 'Po zatwierdzeniu wszystkich dokumentów kandydat automatycznie przejdzie do etapu wizy.',
   'Tüm belgeler tamamlandı': 'Wszystkie dokumenty kompletne',
   'Tümü': 'Wszyscy',

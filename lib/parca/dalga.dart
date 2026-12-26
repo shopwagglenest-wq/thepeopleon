@@ -1,10 +1,12 @@
 // by-code yuEZ
 // Dalgalar burada çizilir, resim ya da video değildir. Her biri kendi yerinde yavaşça kıvrılır.
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../tema.dart';
 
-// Bütün ekranların dalgası aynı saatle kıvrılır, ekran değişince sıçramaz.
+// Bütün ekranların dalgası aynı saatle kıvrılır, ekran değişince sıçramaz. Hareket yavaş olduğu için saniyede 30 kare yeter,
+// uygulama arkadayken saat durur: pil boşa harcanmaz.
 class DalgaSaati extends StatefulWidget {
   const DalgaSaati({super.key, required this.child});
   final Widget child;
@@ -13,16 +15,25 @@ class DalgaSaati extends StatefulWidget {
   State<DalgaSaati> createState() => _DalgaSaatiState();
 }
 
-class _DalgaSaatiState extends State<DalgaSaati> with SingleTickerProviderStateMixin {
-  late final _t = createTicker((d) => DalgaSaati.an.value = d.inMicroseconds / 1e6);
+class _DalgaSaatiState extends State<DalgaSaati> with WidgetsBindingObserver {
+  static const _kare = Duration(milliseconds: 33);
+  Timer? _t;
+  bool _dursun = false, _onde = true;
+  void _ayarla() {
+    if (_dursun || !_onde) { _t?.cancel(); _t = null; } else { _t ??= Timer.periodic(_kare, (_) => DalgaSaati.an.value += _kare.inMicroseconds / 1e6); }
+  }
+  @override
+  void initState() { super.initState(); WidgetsBinding.instance.addObserver(this); }
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState d) { _onde = d == AppLifecycleState.resumed || d == AppLifecycleState.inactive; _ayarla(); }
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final dursun = MediaQuery.disableAnimationsOf(context);
-    if (dursun && _t.isActive) { _t.stop(); } else if (!dursun && !_t.isActive) { _t.start(); }
+    _dursun = MediaQuery.disableAnimationsOf(context);
+    _ayarla();
   }
   @override
-  void dispose() { _t.dispose(); super.dispose(); }
+  void dispose() { _t?.cancel(); WidgetsBinding.instance.removeObserver(this); super.dispose(); }
   @override
   Widget build(BuildContext context) => widget.child;
 }

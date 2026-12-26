@@ -3,40 +3,27 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../tema.dart';
+import 'dalga.dart';
 
-// Çocuğun çevresinden dışa yayılan halka. Yayılır, dinlenir, yeniden başlar.
-class Nabiz extends StatefulWidget {
+// Çocuğun çevresinden dışa yayılan halka. Yayılır, dinlenir, yeniden başlar. Dalgaların saatiyle çalışır.
+class Nabiz extends StatelessWidget {
   const Nabiz({super.key, required this.renk, required this.child, this.acik = true, this.yay = 9});
   final Color renk;
   final Widget child;
   final bool acik;
   final double yay;
   @override
-  State<Nabiz> createState() => _NabizState();
-}
-
-class _NabizState extends State<Nabiz> with SingleTickerProviderStateMixin {
-  late final _an = AnimationController(vsync: this, duration: const Duration(milliseconds: 2400));
-  void _ayarla() { final calis = widget.acik && !MediaQuery.disableAnimationsOf(context); if (calis == _an.isAnimating) return; calis ? _an.repeat() : _an.reset(); }
-  @override
-  void didChangeDependencies() { super.didChangeDependencies(); _ayarla(); }
-  @override
-  void didUpdateWidget(Nabiz o) { super.didUpdateWidget(o); _ayarla(); }
-  @override
-  void dispose() { _an.dispose(); super.dispose(); }
-  @override
-  Widget build(BuildContext context) => CustomPaint(painter: _NabizBoya(_an, widget.renk, widget.yay), child: widget.child);
+  Widget build(BuildContext context) => CustomPaint(painter: acik && !MediaQuery.disableAnimationsOf(context) ? _NabizBoya(renk, yay) : null, child: child);
 }
 
 class _NabizBoya extends CustomPainter {
-  _NabizBoya(this.an, this.renk, this.yay) : super(repaint: an);
-  final Animation<double> an;
+  _NabizBoya(this.renk, this.yay) : super(repaint: DalgaSaati.an);
   final Color renk;
   final double yay;
   @override
   void paint(Canvas t, Size s) {
-    final x = (an.value / .62).clamp(0.0, 1.0);
-    if (x <= 0 || x >= 1) return;
+    final x = DalgaSaati.an.value % 2.4 / 1.5;
+    if (x >= 1) return;
     t.drawCircle(s.center(Offset.zero), s.shortestSide / 2 + yay * Curves.easeOut.transform(x), Paint()..color = renk.withValues(alpha: .34 * (1 - x)));
   }
   @override

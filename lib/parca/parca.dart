@@ -61,7 +61,7 @@ class DugmeState extends State<Dugme> with SingleTickerProviderStateMixin {
   bool _suruyor = false, _gidiyor = false, _surgulu = true;
   // İşin sonucu düğmenin kendisinde tik ve kısa yazıyla görünür
   static DugmeState? _suren;
-  static const _tikSure = 900;
+  static const _tikSure = 750;
   String? _tik, _gorunen;
   int _sira = 0;
   DateTime _tikAn = DateTime.now();
@@ -79,12 +79,15 @@ class DugmeState extends State<Dugme> with SingleTickerProviderStateMixin {
     if (_gidiyor || widget.is_ == null) return;
     _gidiyor = true;
     titre();
-    if (_surgulu) await _an.animateTo(1, curve: egri);
-    if (!mounted) return;
+    // İş hemen başlar, sürgü ona eşlik eder
+    final kayma = _surgulu ? _an.animateTo(1, curve: egri).orCancel.catchError((_) {}) : Future<void>.value();
     _suren = this;
     try {
       final sonuc = widget.is_!();
-      if (sonuc is Future<void>) { await _bekle(sonuc); } else if (_surgulu) { await Future<void>.delayed(const Duration(milliseconds: 420)); } // açılan sayfa üstünü örter
+      if (sonuc is Future<void>) { await _bekle(sonuc); } else {
+        await kayma;
+        if (mounted && ModalRoute.of(context)?.isCurrent == false) await Future<void>.delayed(const Duration(milliseconds: 200)); // açılan sayfa üstünü örter
+      }
     } finally {
       _gidiyor = false;
       if (_suren == this) _suren = null;
@@ -323,7 +326,7 @@ class _HaplarState extends State<Haplar> {
   // Kenara gelen düğme kesilmez, yumuşakça kaybolur. Seçilen düğme ortaya kayar.
   Widget build(BuildContext context) => ShaderMask(
       blendMode: BlendMode.dstIn, shaderCallback: (r) => LinearGradient(colors: const [Color(0x00000000), Colors.black, Colors.black, Color(0x00000000)], stops: [0, kenar / r.width, 1 - 44 / r.width, 1]).createShader(r),
-      child: SizedBox(height: 42, child: SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.only(left: kenar, right: 40), child: Row(children: [
+      child: SizedBox(height: 42, width: double.infinity, child: SingleChildScrollView(scrollDirection: Axis.horizontal, padding: const EdgeInsets.only(left: kenar, right: 40), child: Row(children: [
         for (final e in widget.secenek.entries) Padding(key: _yer[e.key] ??= GlobalKey(), padding: const EdgeInsets.only(right: 8), child: Dokun(basinca: () { titre(); widget.sec(e.key); }, secili: e.key == widget.secili, child: AnimatedContainer(
           duration: const Duration(milliseconds: 220), padding: const EdgeInsets.symmetric(horizontal: 17), alignment: Alignment.center,
           decoration: e.key == widget.secili ? Kabartma.renk(yesil, golgeli: false) : const Kabartma.beyaz(golge: null),

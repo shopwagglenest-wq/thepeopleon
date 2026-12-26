@@ -27,7 +27,8 @@ class Sunucu {
   String? anahtar;
   void Function()? oturumBitti;
 
-  Future<HttpClientResponse> _iste(String yol, {Object? govde, Dosya? dosya, String alan = 'dosya'}) async {
+  // Ağ değişince eski bağlantı kopmuş olabilir. Okuma isteği bir kez daha denenir, yazma isteği iki kez gitmesin diye denenmez.
+  Future<HttpClientResponse> _iste(String yol, {Object? govde, Dosya? dosya, String alan = 'dosya', bool ilk = true}) async {
     try {
       final yaz = govde != null || dosya != null, i = await _istemci.openUrl(yaz ? 'POST' : 'GET', Uri.parse('$adres/panel/api$yol'));
       i.followRedirects = false;
@@ -48,7 +49,8 @@ class Sunucu {
         i.add(b);
       }
       return await i.close().timeout(const Duration(seconds: 45));
-    } on Exception {
+    } on Exception catch (e) {
+      if (ilk && govde == null && dosya == null && e is HttpException) return _iste(yol, ilk: false);
       throw Hata(c('Bağlantı kurulamadı. İnternetinizi kontrol edin.'));
     }
   }

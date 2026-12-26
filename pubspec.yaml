@@ -2,7 +2,7 @@
 name: peopleon
 description: The PeopleOn mobil uygulaması
 publish_to: none
-version: 2.1.5+8
+version: 2.1.6+9
 environment:
   sdk: ^3.10.0
 dependencies:
@@ -19,6 +19,8 @@ dependencies:
   camera: any
   image: any
   local_auth: any
+  flutter_web_auth_2: ^6.1.0
+  crypto: any
 dev_dependencies:
   flutter_test:
     sdk: flutter
