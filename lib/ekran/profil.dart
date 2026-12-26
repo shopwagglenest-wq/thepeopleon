@@ -30,7 +30,7 @@ class _ProfilState extends State<Profil> {
   @override
   Widget build(BuildContext context) => Veriyle(anahtar: 'profil', baslik: '[[${c('Özgeçmişim')}]]', kose: 28, alt: '\u00a0', sol: benim(), sag: zil(), dipte: dipPayi, getir: () => sunucu.al('/profil'), ciz: (context, p, yenile) {
         final tam = p['tam'] == true, cv = p['cv_adi'] as String?, isler = _isler ??= [for (final i in p['isler']) J.from(i)];
-        Alan a(String k, String e, {String tur = 'yazi', bool g = false, int? n}) => Alan(k, c(e), tur: tur, gerekli: g, deger: p[k], enCok: n);
+        Alan a(String k, String e, {String tur = 'yazi', bool g = true, int? n}) => Alan(k, c(e), tur: tur, gerekli: g, deger: p[k], enCok: n, secenek: tur == 'secim' ? oturum.yoneticiSecenek(p[k]) : null);
         return FormSayfasi(
           baslik: '[[${c('Özgeçmişim')}]]', alt: tam ? c('CV\'niz The PeopleOn ekibinde') : c('CV\'nizi tamamlayın'), sol: benim(), sag: zil(), dipte: dipPayi, taslak: 'profil${oturum.no}',
           on: [
@@ -42,11 +42,11 @@ class _ProfilState extends State<Profil> {
             ]))),
             kutu(Bolum(c('İş deneyimi'), sag: c('Ekle'), basinca: _is)),
             if (isler.isEmpty) kutu(Padding(padding: const EdgeInsets.symmetric(horizontal: kenar), child: Text(c('Henüz iş deneyimi eklemediniz.'), style: tip(15, FontWeight.w400, yaziAcik)))),
-            for (final (i, x) in isler.indexed) kutu(Kaydir(eylemler: [('cop', c('Sil'), kirmizi, () => setState(() => _isler!.removeAt(i)))], child: Satir(bas: Yuz('${x['isletme']}', simge: 'firmalar'), baslik: '${x['gorev']}', alt: '${x['isletme']}, ${x['bas']} – ${'${x['bit'] ?? ''}'.isEmpty ? c('sürüyor') : x['bit']}', sag: const Ikon('kalem', boy: 19, renk: yaziAcik), basinca: () => _is(i)))),
+            if (isler.isNotEmpty) kutu(SatirKarti([for (final (i, x) in isler.indexed) Satir(yan: 16, bas: Yuz('${x['isletme']}', simge: 'firmalar'), baslik: '${x['gorev']}', alt: '${x['isletme']}, ${x['bas']} – ${'${x['bit'] ?? ''}'.isEmpty ? c('sürüyor') : x['bit']}', sag: const Ikon('kalem', boy: 19, renk: yaziAcik), basinca: () => menuAc('${x['gorev']}', [('kalem', c('Düzenle'), () => _is(i), false), ('cop', c('Bu işi kaldır'), () { setState(() => _isler!.removeAt(i)); haber(c('Kaydet düğmesine basınca özgeçmişinize işlenir.')); }, true)]))])),
             const SliverToBoxAdapter(child: SizedBox(height: 10)),
           ],
           alanlar: [
-            Alan('_1', c('Siz'), tur: 'bas'), a('ad', 'Ad soyad', g: true, n: 120), a('telefon', 'Telefon', tur: 'tel', g: true, n: 30), a('pozisyon', 'Mesleğiniz (örneğin HK Müdürü)', g: true, n: 120), a('sehir', 'Yaşadığınız şehir', n: 80), a('deneyim', 'Deneyim (yıl)', tur: 'sayi', g: true, n: 2), a('dil', 'Bildiğiniz diller ve düzeyi', n: 120), a('ozet', 'Kendinizi kısaca anlatın', tur: 'metin', n: 2000),
+            Alan('_1', c('Siz'), tur: 'bas'), a('ad', 'Ad soyad', n: 120), a('telefon', 'Telefon', tur: 'tel', n: 30), a('pozisyon', 'Mesleğiniz / Pozisyonunuz', tur: 'secim'), a('sehir', 'Yaşadığınız şehir', n: 80), a('deneyim', 'Deneyim (yıl)', tur: 'sayi', n: 2), a('dil', 'Bildiğiniz diller ve düzeyi', n: 120), a('ozet', 'Kendinizi kısaca anlatın', tur: 'metin', n: 2000),
             a('egitim', 'Eğitim ve sertifikalar', tur: 'metin'), Alan('_2', c('Beklentiniz'), tur: 'bas'), a('ucret', 'Ücret beklentisi', n: 120), a('musait', 'Ne zaman başlayabilirsiniz?', n: 120), a('acik', 'Yeni iş tekliflerine açığım', tur: 'kutu'),
             Alan('_3', c('Bilgilerimi kim görür?'), tur: 'bas'), Alan('_4', c('CV\'nizi The PeopleOn ekibi görür. Telefonunuz ve e-postanız otellere gösterilmez, ama CV dosyanızın içinde yazıyorsa otel onları dosyada görür.'), tur: 'not'), a('paylasim', 'The PeopleOn, uygun gördüğü otellere CV\'mi bana ayrıca sormadan gönderebilir.', tur: 'kutu'), Alan('_5', c('İşaretlemezseniz her otel için önce sizden onay isteriz.'), tur: 'not'),
           ],

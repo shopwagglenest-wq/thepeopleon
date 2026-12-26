@@ -13,6 +13,7 @@ import 'arama.dart';
 import 'basvurular.dart';
 import 'havuz.dart';
 import 'kabuk.dart';
+import 'talepler.dart';
 
 // Olayın adımı neyse simgesi de odur, ilk uyan geçerlidir
 final _simge = [for (final (k, s) in const [
@@ -28,6 +29,7 @@ void bildirimeGit(J b) {
   else if (arama != null) { git(AramaIci(int.parse(arama[1]!), '')); }
   else if (kisi != null) { git(Kisi(int.parse(kisi[1]!), b['ad'] ?? b['ek'] ?? '')); }
   else if ((yol.startsWith('/panel/basvurular') || b['olay'] == 'Siteden yeni başvuru') && oturum.admin) { git(const Basvurular()); }
+  else if (yol == '/panel/talepler' && firmaTarafi) { git(const Talepler()); }
   else if (b['aday_id'] != null && firmaTarafi) { git(AdayEkrani(b['aday_id'], {'ad': b['ad'] ?? ''})); }
   else { kok('ana'); }
 }

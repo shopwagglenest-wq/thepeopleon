@@ -53,15 +53,15 @@ class _Cizgi extends CustomPainter {
 }
 
 class Ikon extends StatelessWidget {
-  const Ikon(this.ad, {super.key, this.boy = 24, this.renk = yazi, this.dolu = false, this.cift = false});
+  const Ikon(this.ad, {super.key, this.boy = 24, this.renk = yazi, this.dolu = false});
   final String ad;
   final double boy;
   final Color renk;
-  final bool dolu, cift; // cift: koyu çizgi, içi açık yeşil
+  final bool dolu;
   @override
   Widget build(BuildContext context) {
     final [cizgi, ic] = ikonYol[ad]!;
-    return CustomPaint(size: Size.square(boy), painter: _Cizgi(cizgi, ic, renk, cift ? acik : dolu ? renk.withValues(alpha: .28) : null));
+    return CustomPaint(size: Size.square(boy), painter: _Cizgi(cizgi, ic, renk, dolu ? renk.withValues(alpha: .28) : null));
   }
 }
 

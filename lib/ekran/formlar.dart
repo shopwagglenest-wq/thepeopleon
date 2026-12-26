@@ -50,12 +50,12 @@ void firmaDuzenle(J f) => formAc(baslik: c('Firmayı düzenle'), alt: f['ad'], k
 
 void aramaFormu() => dene(() async {
       final yer = oturum.admin ? await firmalar('otel') : const <String, String>{};
-      await formAc(baslik: c('Yeni yönetici araması'), dugme: c('Aramayı aç'), alanlar: [if (yer.isNotEmpty) Alan('otel', c('Otel'), tur: 'secim', secenek: yer), Alan('pozisyon', c('Pozisyon')), Alan('dil', c('İstenen diller'), gerekli: false), Alan('aciklama', c('Beklentiler ve çalışma koşulları'), tur: 'metin'), Alan('gizli', c('Gizli arama. Adaylara otelin adı söylenmesin.'), tur: 'kutu', deger: false)],
-          gonder: (v) async { if (v['gizli'] != true) v.remove('gizli'); if (v['otel'] != null) v['otel'] = int.parse(v['otel']); final r = await sunucu.gonder('/arama', v); yenileHepsi(); Future.delayed(const Duration(milliseconds: 260), () => git(AramaIci(r['id'], v['pozisyon']))); });
+      await formAc(baslik: c('Yeni yönetici araması'), dugme: c('Aramayı aç'), alanlar: [if (yer.isNotEmpty) Alan('otel', c('Otel'), tur: 'secim', secenek: yer), Alan('pozisyon', c('Pozisyon'), tur: 'secim', secenek: oturum.yoneticiSecenek()), Alan('dil', c('İstenen diller'), gerekli: false), Alan('aciklama', c('Beklentiler ve çalışma koşulları'), tur: 'metin'), Alan('gizli', c('Gizli arama. Adaylara otelin adı söylenmesin.'), tur: 'kutu', deger: false)],
+          gonder: (v) async { if (v['gizli'] != true) v.remove('gizli'); if (v['otel'] != null) v['otel'] = int.parse(v['otel']); final r = await sunucu.gonder('/arama', v); yenileHepsi(); Future.delayed(const Duration(milliseconds: 260), () => git(AramaIci(r['id'], c(v['pozisyon'])))); });
     });
 
 void havuzFormu([J e = const {}, String yol = '/havuz']) => formAc(baslik: c('Yeni yönetici adayı'), dugme: c('Havuza ekle'), alanlar: [
-      Alan('ad', c('Ad soyad'), deger: e['ad']), Alan('pozisyon', c('Pozisyon')), Alan('eposta', c('E-posta'), tur: 'eposta', deger: e['eposta']), Alan('telefon', c('Telefon'), tur: 'tel', deger: e['telefon']), Alan('sehir', c('Şehir'), gerekli: false), Alan('deneyim', c('Deneyim (yıl)'), tur: 'sayi', enCok: 2),
+      Alan('ad', c('Ad soyad'), deger: e['ad']), Alan('pozisyon', c('Pozisyon'), tur: 'secim', secenek: oturum.yoneticiSecenek()), Alan('eposta', c('E-posta'), tur: 'eposta', deger: e['eposta']), Alan('telefon', c('Telefon'), tur: 'tel', deger: e['telefon']), Alan('sehir', c('Şehir'), gerekli: false), Alan('deneyim', c('Deneyim (yıl)'), tur: 'sayi', enCok: 2),
       Alan('dil', c('Konuştuğu diller'), gerekli: false), Alan('yazisma', c('Yazışma dili'), tur: 'secim', secenek: diller, deger: e['dil'] ?? 'tr'), if (yol == '/havuz') Alan('cv', 'CV', tur: 'dosya', gerekli: false),
     ], gonder: (v) async { final d = v.remove('cv') as Dosya?; if (d == null) { await sunucu.gonder(yol, v); } else { await sunucu.yukle(yol, d, alan: 'cv', govde: v); } haber(c('Yönetici havuzuna eklendi')); yenileHepsi(); });
 
@@ -65,10 +65,10 @@ void oteleGonder(J y) => dene(() async {
       final (aramalar, yerler) = await (sunucu.al('/arama'), firmalar('otel')).wait;
       await formAc(baslik: c('Otele gönder'), alt: y['ad'], kisi: Yuz.k(y, boy: 52), dugme: c('Otele gönder'), alanlar: [
         Alan('yer', c('Otel'), tur: 'secim', secenek: {for (final e in yerler.entries) 'o${e.key}': e.value, for (final a in aramalar['liste']) if (a['acik'] == true) 'a${a['id']}': c('{o}, açık arama: {p}', {'o': a['otel'], 'p': a['pozisyon']})}),
-        Alan('pozisyon', c('Pozisyon'), deger: y['pozisyon'], goster: (v) => !'${v['yer'] ?? ''}'.startsWith('a')), Alan('rapor', c('Otele notunuz'), tur: 'metin', gerekli: false),
+        Alan('pozisyon', c('Pozisyon'), tur: 'secim', secenek: oturum.yoneticiSecenek(y['pozisyon']), deger: y['pozisyon'], goster: (v) => !'${v['yer'] ?? ''}'.startsWith('a')), Alan('rapor', c('Otele notunuz'), tur: 'metin', gerekli: false), Alan('gizli', c('Oteli gizli tut (aday otelin adını görmesin)'), tur: 'kutu', deger: false),
         Alan('_', y['paylasim'] == true ? c('Bu aday genel izin verdi. Otel CV\'yi hemen görür.') : c('Bu aday her otel için onay istiyor. Önce adaya sorulur, onaylayınca otel CV\'yi görür.'), tur: 'not'),
       ], gonder: (v) async {
-        final no = int.parse('${v['yer']}'.substring(1)), r = await sunucu.gonder('/havuz/${y['id']}/gonder', {'rapor': v['rapor'] ?? '', if ('${v['yer']}'.startsWith('a')) 'arama': no else ...{'otel': no, 'pozisyon': v['pozisyon']}});
+        final no = int.parse('${v['yer']}'.substring(1)), r = await sunucu.gonder('/havuz/${y['id']}/gonder', {'rapor': v['rapor'] ?? '', 'gizli': v['gizli'] == true, if ('${v['yer']}'.startsWith('a')) 'arama': no else ...{'otel': no, 'pozisyon': v['pozisyon']}});
         yenileHepsi();
         r['adres'] == null ? haber(c('Aday otele gönderildi.')) : onayBagi(r['adres']);
       });

@@ -26,7 +26,7 @@ class _HavuzState extends State<Havuz> {
   Widget build(BuildContext context) => SonsuzListe<J>(
         anahtar: 'havuz$_hazir|$_ara', baslik: c('Yönetici havuzu'), bos: c('Bu aramaya uyan aday yok.'), sag: Yuvarlak('arti', etiket: c('Yeni aday'), zemin: gece, basinca: havuzFormu), getir: (sonra) => sunucu.al('/havuz', {'ara': _ara, 'hazir': _hazir, 'sonra': sonra}),
         ust: [AraKutusu(c('Ad, pozisyon veya şehir'), (v) => setState(() => _ara = v)), const SizedBox(height: 12), Haplar(secenek: {'': c('Hepsi'), '1': c('CV\'si hazır olanlar')}, secili: _hazir, sec: (k) => setState(() => _hazir = k)), const SizedBox(height: 8)],
-        satir: (y) => Kaydir(eylemler: [('gonder', c('Gönder'), yesil, () => dene(() async => oteleGonder(await sunucu.al('/havuz/${y['id']}'))))], child: Satir(bas: Yuz.k(y), baslik: y['ad'], alt: ['${y['pozisyon']}'.isEmpty ? c('Pozisyon yazılmamış') : y['pozisyon'], if ('${y['sehir'] ?? ''}'.isNotEmpty) y['sehir']].join(', '), basinca: () => git(Kisi(y['id'], y['ad'], foto: y['foto'])),
+        satir: (y) => Kaydir(eylemler: [('gonder', c('Gönder'), yesil, () => dene(() async => oteleGonder(await sunucu.al('/havuz/${y['id']}'))))], child: Satir(bas: Yuz.k(y), baslik: y['ad'], alt: ['${y['pozisyon']}'.isEmpty ? c('Pozisyon yazılmamış') : c(y['pozisyon']), if ('${y['sehir'] ?? ''}'.isNotEmpty) y['sehir']].join(', '), basinca: () => git(Kisi(y['id'], y['ad'], foto: y['foto'])),
             sag: y['acik'] != true ? Etiket(c('İş aramıyor'), tur: 'kotu') : y['tam'] != true ? Etiket(c('CV eksik'), tur: 'sari') : Etiket((y['surec'] ?? 0) > 0 ? c('{n} aramada', {'n': y['surec']}) : c('CV\'si hazır')))),
       );
 }
@@ -42,7 +42,7 @@ class Kisi extends StatelessWidget {
         final kisayol = <(String, String, VoidCallback)>[if (tel.isNotEmpty) ('telefon', c('Ara'), () => ara(tel)), if (posta.isNotEmpty) ('posta', c('E-posta'), () => postaYaz(posta)), if (cv) ('dosya', 'CV', () => belgeAc('/havuz/$id/cv'))];
         List<Widget> bolum(String b, dynamic m) => '${m ?? ''}'.isEmpty ? const [] : [kutu(Bolum(c(b))), kutu(Padding(padding: const EdgeInsets.symmetric(horizontal: kenar), child: Text('$m', style: tip(16, FontWeight.w400, yazi, 1.5))))];
         return Sayfa(
-          baslik: y['ad'], ortada: true, baslikYeri: 77, baslikBoy: 25, alt: poz.isEmpty ? c('Pozisyon yazılmamış') : poz, ustBoy: kisayol.isEmpty ? 10 : 118, kose: 30, yenile: yenile, dipte: admin && poz.isNotEmpty ? 110 : 40,
+          baslik: y['ad'], ortada: true, baslikYeri: 77, baslikBoy: 25, alt: poz.isEmpty ? c('Pozisyon yazılmamış') : c(poz), ustBoy: kisayol.isEmpty ? 10 : 118, kose: 30, yenile: yenile, dipte: admin && poz.isNotEmpty ? 110 : 40,
           dip: admin && poz.isNotEmpty ? Dugme(c('Otele gönder'), simge: 'firmalar', is_: () => oteleGonder(y)) : null,
           sag: !admin ? null : Yuvarlak('diger', etiket: c('Diğer işlemler'), zemin: gece, basinca: () => menuAc(y['ad'], kisi: Yuz.k(y, boy: 52), [
                 ('baglanti', y['uye'] == true ? c('Şifre bağlantısı') : c('Üyeliğe davet et'), () => dene(() async => linkGoster((await sunucu.gonder('/havuz/$id/davet'))['adres'])), false),

@@ -50,7 +50,7 @@ class _YuzState extends State<Yuz> {
     return ExcludeSemantics(child: Container(
       width: boy, height: boy, alignment: Alignment.center, decoration: widget.biz ? const Kabartma.koyu() : const Kabartma.nane(),
       foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: widget.halka ? orta : const Color(0xB3FFFFFF), width: widget.halka ? 2 : 1.2)),
-      child: widget.biz ? Logo(en: boy * .8) : widget.simge != null ? Ikon(widget.simge!, boy: boy * .42, renk: koyuYesil, cift: true) : ClipOval(child: Stack(fit: StackFit.expand, children: [
+      child: widget.biz ? Logo(en: boy * .8) : widget.simge != null ? Ikon(widget.simge!, boy: boy * .42, renk: koyuYesil) : ClipOval(child: Stack(fit: StackFit.expand, children: [
         CustomPaint(painter: _Kisi(widget.ad.codeUnits.fold(0, (t, x) => t + x) % 3)),
         if (b != null) Image.memory(b, fit: BoxFit.cover, gaplessPlayback: true, cacheWidth: (boy * MediaQuery.devicePixelRatioOf(context)).round().clamp(40, 320), filterQuality: FilterQuality.medium,
             errorBuilder: (_, _, _) => const SizedBox(), frameBuilder: (_, w, kare, hemen) => hemen || _hazirdi ? w : AnimatedOpacity(opacity: kare == null ? 0 : 1, duration: const Duration(milliseconds: 260), child: w)),

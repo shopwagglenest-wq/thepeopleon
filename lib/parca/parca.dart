@@ -162,7 +162,7 @@ class Yuvarlak extends StatelessWidget {
   Widget build(BuildContext context) => Dokun(
         basinca: basinca, etiket: sayi > 0 ? '$etiket, $sayi' : etiket, kucul: .9,
         child: Stack(clipBehavior: Clip.none, children: [
-          Container(width: boy, height: boy, alignment: Alignment.center, decoration: zemin.a == 0 ? null : zemin == gece || zemin == geceAcik ? const Kabartma.koyu() : zemin == soluk || zemin == buz ? const Kabartma.simge() : zemin == Colors.white ? const Kabartma.beyaz() : Kabartma.renk(zemin), child: Ikon(simge, renk: zemin == soluk || zemin == buz ? yazi : renk, boy: boy * .48, dolu: dolu, cift: zemin == soluk || zemin == buz)),
+          Container(width: boy, height: boy, alignment: Alignment.center, decoration: zemin.a == 0 ? null : zemin == gece || zemin == geceAcik ? const Kabartma.koyu() : zemin == soluk || zemin == buz ? const Kabartma.nane() : zemin == Colors.white ? const Kabartma.beyaz() : Kabartma.renk(zemin), child: Ikon(simge, renk: zemin == soluk || zemin == buz ? koyuYesil : renk, boy: boy * .48, dolu: dolu)),
           if (sayi > 0) Positioned(right: -2, top: -2, child: Sayi(sayi)),
         ]),
       );
@@ -213,8 +213,9 @@ class Etiket extends StatelessWidget {
 }
 
 class Satir extends StatelessWidget {
-  const Satir({super.key, required this.bas, required this.baslik, this.alt, this.sag, this.basinca, this.kalin = false, this.altSatir = 1, this.yan = kenar});
+  const Satir({super.key, required this.bas, required this.baslik, this.alt, this.sag, this.basinca, this.kalin = false, this.altSatir = 1, this.yan = kenar, this.ustte = false});
   final double yan;
+  final bool ustte; // sağdaki parça adın hizasında başlar
   final Widget bas;
   final String baslik;
   final String? alt;
@@ -228,7 +229,7 @@ class Satir extends StatelessWidget {
     final altta = sag is Etiket && MediaQuery.sizeOf(context).width < 370;
     return Butun(child: Dokun(
         basinca: basinca, kucul: .985,
-        child: Padding(padding: EdgeInsets.symmetric(horizontal: yan, vertical: 10), child: Row(children: [
+        child: Padding(padding: EdgeInsets.symmetric(horizontal: yan, vertical: 10), child: Row(crossAxisAlignment: ustte ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: [
           bas, const SizedBox(width: 14),
           Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(baslik, maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(16.5, w6)),
@@ -248,10 +249,10 @@ class Bolum extends StatelessWidget {
   final VoidCallback? basinca;
   @override
   Widget build(BuildContext context) => Butun(pay: 66, child: Padding(
-        padding: const EdgeInsets.fromLTRB(kenar, 24, kenar, 8),
+        padding: sag == null ? const EdgeInsets.fromLTRB(kenar, 24, kenar, 8) : const EdgeInsets.fromLTRB(kenar, 17, kenar - 14, 1), // yanındaki yazı parmakla rahat basılacak kadar geniş
         child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
           Expanded(child: Semantics(header: true, child: Text(ad, style: tip(20, w7)))),
-          if (sag != null) Dokun(basinca: basinca, child: Padding(padding: const EdgeInsets.symmetric(vertical: 6), child: Text(sag!, style: tip(14.5, w6, yesil)))),
+          if (sag != null) Dokun(basinca: basinca, child: Padding(padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13), child: Text(sag!, style: tip(14.5, w6, yesil)))),
         ]),
       ));
 }

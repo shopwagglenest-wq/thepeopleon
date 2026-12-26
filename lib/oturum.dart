@@ -24,6 +24,8 @@ class Oturum extends ChangeNotifier {
   int get no => ben!['id'];
   List<List> get asamalar => (ben!['tanim']['asamalar'] as List).cast<List>();
   List<String> get pozisyonlar => (ben!['tanim']['pozisyonlar'] as List).cast<String>();
+  // Yönetici pozisyonları sunucudan gelir. Eskiden yazılmış ad listede yoksa en üstte durur.
+  Map<String, String> yoneticiSecenek([String? eski]) => {if ((eski ?? '').isNotEmpty) eski!: c(eski), for (final p in ben!['tanim']['yoneticiler'] ?? const []) '$p': c('$p')};
   int get sure => ben!['tanim']['gun'];
   String etiket(String kod) => c(asamalar.firstWhere((a) => a[0] == kod)[1]);
 

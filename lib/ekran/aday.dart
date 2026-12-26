@@ -119,7 +119,7 @@ class _SurecState extends State<SurecAdimlari> with SingleTickerProviderStateMix
       Row(children: [Expanded(child: Semantics(header: true, child: Text(c('Süreç'), style: tip(21, w7)))), Text(c('{n}. adım / {m}', {'n': son + 1, 'm': n}), style: tip(14.5, w6, yesil))]),
       const SizedBox(height: 16),
       AnimatedSize(duration: const Duration(milliseconds: 380), curve: egri, alignment: Alignment.topCenter, child: Column(children: [for (var i = bas; i < bit; i++) Butun(child: _adim(l[i], i == bit - 1, i < son, i - bas, max(1, son - bas + 1)))])),
-      if (n > 5) Butun(child: Dokun(basinca: () => setState(() => _hepsi = !_hepsi), child: Padding(padding: const EdgeInsets.fromLTRB(46, 6, 12, 6), child: Text(_hepsi ? c('Daha az göster') : c('Bütün adımlar'), style: tip(14.5, w6, yesil))))),
+      if (n > 5) Butun(child: Dokun(basinca: () => setState(() => _hepsi = !_hepsi), child: Padding(padding: const EdgeInsets.fromLTRB(46, 13, 24, 13), child: Text(_hepsi ? c('Daha az göster') : c('Bütün adımlar'), style: tip(14.5, w6, yesil))))),
     ]);
   }
   Widget _adim((String, String, String) s, bool sonuncu, bool dolu, int sira, int kac) {

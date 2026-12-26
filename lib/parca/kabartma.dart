@@ -13,8 +13,7 @@ class Kabartma extends Decoration {
   const Kabartma.beyaz({double r = 100, BoxShadow? golge = const BoxShadow(color: Color(0x1F2B3A30), blurRadius: 16, offset: Offset(0, 7))}) : this(ust: const Color(0xFFFEFDFB), alt: const Color(0xFFF3F7F1), isik: Colors.white, kenar: const Color(0xE6FFFFFF), r: r, golge: golge);
   const Kabartma.cam({double r = 100}) : this(ust: const Color(0xF5F4F8F5), alt: const Color(0xF5D9E8DB), isik: Colors.white, kenar: const Color(0xD9FFFFFF), r: r, kalin: 1.8);
   const Kabartma.koyu({double r = 100}) : this(ust: const Color(0xFF424E46), alt: const Color(0xFF29322C), isik: const Color(0xFF7A867D), kenar: const Color(0xFF566159), r: r, golge: const BoxShadow(color: Color(0x33141B17), blurRadius: 12, offset: Offset(0, 5)));
-  // Liste simgelerinin yuvarlağı: üstü beyaz, altı zemine karışır
-  const Kabartma.simge() : this(ust: Colors.white, alt: const Color(0xFFDCE9DE), isik: Colors.white, golge: null, kalin: 0);
+  // Simge yuvarlağı: bütün rollerde ve ekranlarda aynı cam
   const Kabartma.nane() : this(ust: const Color(0xFFDCE9DE), alt: acik, isik: Colors.white, kenar: const Color(0xB3FFFFFF), golge: const BoxShadow(color: Color(0x1A2B3A30), blurRadius: 7, offset: Offset(0, 3)), kalin: 1.5);
   const Kabartma.uyari() : this(ust: const Color(0xFFFFF6DF), alt: const Color(0xFFF8E0A9), isik: Colors.white, kenar: const Color(0xB3FFFFFF), golge: const BoxShadow(color: Color(0x1A2B3A30), blurRadius: 7, offset: Offset(0, 3)), kalin: 1.5);
   const Kabartma.pembe() : this(ust: const Color(0xFFFAE9E5), alt: const Color(0xFFF3CFC8), isik: Colors.white, kenar: const Color(0xB3FFFFFF), golge: const BoxShadow(color: Color(0x1A2B3A30), blurRadius: 7, offset: Offset(0, 3)), kalin: 1.5);

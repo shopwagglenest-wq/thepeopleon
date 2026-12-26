@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import '../arac.dart';
 import '../oturum.dart';
+import '../parca/butun.dart';
 import '../parca/ikon.dart';
 import '../parca/kabartma.dart';
 import '../parca/parca.dart';
@@ -35,10 +36,10 @@ class Yolculuk extends StatelessWidget {
           sol: benim(), sag: zil(), dipte: dipPayi, yenile: yenile,
           icerik: [
             if (var_) kutu(_UcusKarti(a, yer)) else kutu(Bos(c('Çalışma izniniz çıkınca acentanız uçuşunuzu ekler.'), simge: 'ucak')),
-            if (var_) kutu(Padding(padding: const EdgeInsets.fromLTRB(kenar, 14, kenar, 0), child: Column(children: [for (final (i, (s, b, m)) in adim.indexed) IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            if (var_) kutu(Padding(padding: const EdgeInsets.only(top: 12), child: Kart(ic: const EdgeInsets.fromLTRB(16, 16, 16, 0), child: Column(children: [for (final (i, (s, b, m)) in adim.indexed) Butun(child: IntrinsicHeight(child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Column(children: [Simge(s), if (i < adim.length - 1) Expanded(child: Container(width: 3, constraints: const BoxConstraints(minHeight: 20), decoration: BoxDecoration(color: acik, borderRadius: BorderRadius.circular(2))))]), const SizedBox(width: 14),
               Expanded(child: Padding(padding: const EdgeInsets.only(top: 1, bottom: 18), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(b, style: tip(16.5, w6)), Text(m, style: tip(14.5, FontWeight.w400, yaziAcik))]))),
-            ]))]))),
+            ])))])))),
           ],
         );
       });
@@ -55,7 +56,7 @@ class _UcusKarti extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: kenar), padding: const EdgeInsets.fromLTRB(21, 12, 21, 13), decoration: Kabartma.kart(renk: yesil),
       child: Column(children: [
-        SizedBox(height: 82, child: TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 1200), curve: Curves.easeInOutCubic, builder: (_, t, _) => CustomPaint(size: const Size(double.infinity, 82), painter: _Yay(t), child: Align(alignment: Alignment(-1 + t, -1), child: Opacity(opacity: (t * 2).clamp(0, 1), child: Container(width: 48, height: 48, alignment: Alignment.center, decoration: const Kabartma.simge(), child: Transform.rotate(angle: .55 + .25 * t, child: const Ikon('ucak', boy: 25, cift: true)))))))),
+        SizedBox(height: 82, child: TweenAnimationBuilder<double>(tween: Tween(begin: 0, end: 1), duration: const Duration(milliseconds: 1200), curve: Curves.easeInOutCubic, builder: (_, t, _) => CustomPaint(size: const Size(double.infinity, 82), painter: _Yay(t), child: Align(alignment: Alignment(-1 + t, -1), child: Opacity(opacity: (t * 2).clamp(0, 1), child: Container(width: 48, height: 48, alignment: Alignment.center, decoration: const Kabartma.nane(), child: Transform.rotate(angle: .55 + .25 * t, child: const Ikon('ucak', boy: 25, renk: koyuYesil)))))))),
         const SizedBox(height: 8),
         Row(children: [uc('${a['nereden'] ?? ulke('${a['ulke']}')}', kalkti == null ? '' : saat(kalkti), false), const SizedBox(width: 14), uc(yer, saat(a['varis']), true)]),
         const SizedBox(height: 14),

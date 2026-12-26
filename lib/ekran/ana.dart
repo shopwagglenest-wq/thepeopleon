@@ -108,17 +108,20 @@ class YoneticiAna extends StatelessWidget {
   Future<void> _karar(int id, bool onay) async { await sunucu.gonder('/profil/surecler/$id', {'onay': onay}); haber(c('Kararınızı kaydettik')); yenileHepsi(); }
   @override
   Widget build(BuildContext context) => Veriyle(anahtar: 'tekliflerim', baslik: _selam(), alt: '\u00a0', sol: benim(), sag: zil(), dipte: dipPayi, getir: () async => await Future.wait([sunucu.al('/profil'), sunucu.al('/profil/surecler')]), ciz: (context, v, yenile) {
-        final p = v[0] as J, liste = (v[1]['liste'] as List).cast<J>(), tam = p['tam'] == true;
-        return Sayfa(baslik: _selam(), alt: tam ? c('CV\'niz The PeopleOn ekibinde') : c('CV\'nizi tamamlayın'), sol: benim(), sag: zil(), dipte: dipPayi, yenile: yenile, icerik: [
-          kutu(Kart(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [Yuz.k(oturum.ben!, boy: 62), const SizedBox(width: 15), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${p['pozisyon']}'.isEmpty ? c('Pozisyonunuzu yazın') : p['pozisyon'], style: tip(18.5, w7)), Text([if ('${p['sehir']}'.isNotEmpty) p['sehir'], if ((p['deneyim'] ?? 0) > 0) c('{n} yıl', {'n': p['deneyim']})].join(', '), style: tip(14.5, FontWeight.w400, yaziAcik))]))]),
+        final p = v[0] as J, liste = (v[1]['liste'] as List).cast<J>(), tam = p['tam'] == true, bekler = liste.any((s) => s['durum'] == 'onay'); // onay bekleyen iş varsa en üstte durur
+        final kimlik = kutu(Kart(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            Row(children: [Yuz.k(oturum.ben!, boy: 62), const SizedBox(width: 15), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${p['pozisyon']}'.isEmpty ? c('Pozisyonunuzu yazın') : c(p['pozisyon']), style: tip(18.5, w7)), Text([if ('${p['sehir']}'.isNotEmpty) p['sehir'], if ((p['deneyim'] ?? 0) > 0) c('{n} yıl', {'n': p['deneyim']})].join(', '), style: tip(14.5, FontWeight.w400, yaziAcik))]))]),
             const SizedBox(height: 16), Dugme(tam ? c('Özgeçmişimi düzenle') : c('CV\'nizi tamamlayın'), renk: tam ? buz : yesil, yaziRengi: tam ? koyuYesil : Colors.white, simge: 'kalem', is_: () { sekme.value = 'profil'; }),
-          ]))),
+          ])));
+        return Sayfa(baslik: _selam(), alt: tam ? c('CV\'niz The PeopleOn ekibinde') : c('CV\'nizi tamamlayın'), sol: benim(), sag: zil(), dipte: dipPayi, yenile: yenile, icerik: [
+          if (!bekler) kimlik,
           kutu(Bolum(c('Süreçlerim'))),
           if (liste.isEmpty) kutu(Bos(c('Henüz bir süreciniz yok. The PeopleOn ekibi CV\'nizi bir otele önerdiğinde burada görürsünüz.'), simge: 'arama')),
           for (final s in liste) kutu(Kart(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: Text(s['pozisyon'], style: tip(18, w7))), const SizedBox(width: 10), Etiket(c(_hal[s['durum']] ?? ''), tur: s['durum'] == 'olumsuz' ? 'kotu' : s['durum'] == 'onay' ? 'sari' : '')]),
+            Butun(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Row(crossAxisAlignment: CrossAxisAlignment.start, children: [Expanded(child: Text(c(s['pozisyon']), style: tip(18, w7))), const SizedBox(width: 10), Etiket(c(_hal[s['durum']] ?? ''), tur: s['durum'] == 'olumsuz' ? 'kotu' : s['durum'] == 'onay' ? 'sari' : '')]),
             Text('${s['otel'] ?? c('Adı gizli tutulan bir işletme')}, ${s['sehir']}', style: tip(14.5, FontWeight.w400, yaziAcik)),
+            ])),
             if ('${s['aciklama'] ?? ''}'.isNotEmpty) Butun(child: Padding(padding: const EdgeInsets.only(top: 12), child: Text(s['aciklama'], style: tip(15)))),
             if (s['gorusme'] != null && ['gorusme', 'teklif'].contains(s['durum'])) Padding(padding: const EdgeInsets.only(top: 12), child: Text(c('Görüşme: {t}', {'t': gunSaat(s['gorusme'])}), style: tip(15, w6))),
             if (s['baslama'] != null) Padding(padding: const EdgeInsets.only(top: 12), child: Text('${c('İşe başlama tarihi')}: ${gun(s['baslama'])}', style: tip(15, w6))),
@@ -128,6 +131,7 @@ class YoneticiAna extends StatelessWidget {
             ],
             if (['sunuldu', 'gorusme', 'teklif'].contains(s['durum'])) Padding(padding: const EdgeInsets.only(top: 14), child: Kucuk(c('Vazgeç, bilgilerimi geri çek'), tur: 'kotu', basinca: () => eminMi(c('Bu süreçten vazgeçiyor musunuz?'), c('İşletme bilgilerinizi artık göremez ve süreç biter.'), () => _karar(s['id'], false), c('Vazgeçiyorum')))),
           ]))),
+          if (bekler) kimlik,
         ]);
       });
 }
