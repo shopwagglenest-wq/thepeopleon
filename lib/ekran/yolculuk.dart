@@ -11,7 +11,6 @@ import '../parca/sayfa.dart';
 import '../sunucu.dart';
 import '../tema.dart';
 import 'kabuk.dart';
-import 'surecim.dart';
 
 // Antalya'ya, İzmir'e: Türkçede şehir adına gelen ek
 String yere(String ad) {

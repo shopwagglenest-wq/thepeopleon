@@ -23,12 +23,12 @@ class Dosya {
 }
 
 class Sunucu {
-  final _istemci = HttpClient()..connectionTimeout = const Duration(seconds: 12)..userAgent = 'PeopleOn/1';
+  final _istemci = HttpClient()..connectionTimeout = const Duration(seconds: 12)..idleTimeout = const Duration(seconds: 4)..userAgent = 'PeopleOn/1';
   String? anahtar;
   void Function()? oturumBitti;
 
-  // Ağ değişince eski bağlantı kopmuş olabilir. Okuma isteği bir kez daha denenir, yazma isteği iki kez gitmesin diye denenmez.
-  Future<HttpClientResponse> _iste(String yol, {Object? govde, Dosya? dosya, String alan = 'dosya', bool ilk = true}) async {
+  // Ağ değişince eski bağlantı kopmuş olabilir. Okuma isteği iki kez daha denenir, yazma isteği iki kez gitmesin diye denenmez.
+  Future<HttpClientResponse> _iste(String yol, {Object? govde, Dosya? dosya, String alan = 'dosya', int hak = 2}) async {
     try {
       final yaz = govde != null || dosya != null, i = await _istemci.openUrl(yaz ? 'POST' : 'GET', Uri.parse('$adres/panel/api$yol'));
       i.followRedirects = false;
@@ -50,7 +50,7 @@ class Sunucu {
       }
       return await i.close().timeout(const Duration(seconds: 45));
     } on Exception catch (e) {
-      if (ilk && govde == null && dosya == null && e is HttpException) return _iste(yol, ilk: false);
+      if (hak > 0 && govde == null && dosya == null && e is HttpException) return _iste(yol, hak: hak - 1);
       throw Hata(c('Bağlantı kurulamadı. İnternetinizi kontrol edin.'));
     }
   }

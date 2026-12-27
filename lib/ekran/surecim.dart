@@ -63,14 +63,6 @@ class Surecim extends StatelessWidget {
       });
 }
 
-class Simge extends StatelessWidget {
-  const Simge(this.ad, {super.key, this.boy = 46});
-  final String ad;
-  final double boy;
-  @override
-  Widget build(BuildContext context) => Container(width: boy, height: boy, alignment: Alignment.center, decoration: const Kabartma.nane(), child: Ikon(ad, boy: boy * .5, renk: koyuYesil));
-}
-
 // Yeşil kart: adaydan beklenen belge
 class _Beklenen extends StatelessWidget {
   const _Beklenen(this.l, this.adim);
@@ -227,11 +219,9 @@ Future<void> belgeEkle(List<J> ekler) async {
           duration: const Duration(milliseconds: 200), padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10), decoration: e == tur ? Kabartma.renk(yesil, golgeli: false) : const Kabartma.beyaz(golge: null), child: Text(belgeAdi(e), style: tip(14.5, w6, e == tur ? Colors.white : yazi)),
         ))]),
         const SizedBox(height: 18),
-        for (final (s, ad, alt, k) in [('kamera', 'Kamerayla çek', 'Fotoğrafını şimdi çekin', 'kamera'), ('resim', 'Galeriden seç', 'Fotoğrafı zaten varsa', 'galeri'), ('dosya', 'Dosyalardan seç', 'PDF, Word veya resim', 'dosya')])
-          Kart(dis: const EdgeInsets.only(bottom: 10), ic: const EdgeInsets.symmetric(horizontal: 13, vertical: 10), basinca: () => Navigator.pop(b, k), child: Row(children: [Simge(s, boy: 42), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(c(ad), style: tip(16, w6)), Text(c(alt), style: tip(14, FontWeight.w400, yaziAcik))])), const Ikon('ok', boy: 18, renk: yaziAcik)])),
+        ...kaynaklar(b),
       ]))));
   if (yol == null) return;
-  if (yol == 'kamera') { await belgeCek(tur); return; }
-  final d = await dosyaSec(galeri: yol == 'galeri');
+  final d = await kaynaktan(yol, belgeAdi(tur));
   if (d != null) await _yolla(tur, d);
 }

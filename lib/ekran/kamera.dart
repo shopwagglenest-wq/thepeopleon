@@ -11,6 +11,7 @@ import '../parca/alan.dart';
 import '../parca/damla.dart';
 import '../parca/ikon.dart';
 import '../parca/parca.dart';
+import '../parca/sayfa.dart';
 import '../sunucu.dart';
 import '../tema.dart';
 
@@ -29,6 +30,17 @@ String okunurMu(Uint8List b, int en, int boy, int satir, [int adim = 1]) {
   if (n == 0) return '';
   final o = topla / n;
   return isik / n < 55 ? 'karanlik' : kare / n - o * o < 40 ? 'bulanik' : '';
+}
+
+// Belgenin nereden alınacağı: kamera, galeri ya da dosya
+List<Widget> kaynaklar(BuildContext b) => [for (final (s, ad, alt, k) in [('kamera', 'Kamerayla çek', 'Fotoğrafını şimdi çekin', 'kamera'), ('resim', 'Galeriden seç', 'Fotoğrafı zaten varsa', 'galeri'), ('dosya', 'Dosyalardan seç', 'PDF, Word veya resim', 'dosya')])
+      Kart(dis: const EdgeInsets.only(bottom: 10), ic: const EdgeInsets.symmetric(horizontal: 13, vertical: 10), basinca: () => Navigator.pop(b, k), child: Row(children: [Simge(s, boy: 42), const SizedBox(width: 13), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(c(ad), style: tip(16, w6)), Text(c(alt), style: tip(14, FontWeight.w400, yaziAcik))])), const Ikon('ok', boy: 18, renk: yaziAcik)]))];
+Future<Dosya?> kaynaktan(String yol, String baslik) => yol == 'kamera' ? git<Dosya>(Kamera(baslik)) : dosyaSec(galeri: yol == 'galeri');
+Future<Dosya?> belgeSor(String baslik) async {
+  final yol = await pencere<String>((b) => Padding(padding: EdgeInsets.fromLTRB(kenar, 0, kenar, MediaQuery.paddingOf(b).bottom + 18), child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Padding(padding: const EdgeInsets.symmetric(vertical: 14), child: Text(baslik, style: tip(23, w7))), ...kaynaklar(b),
+      ])));
+  return yol == null ? null : kaynaktan(yol, baslik);
 }
 
 class Kamera extends StatefulWidget {

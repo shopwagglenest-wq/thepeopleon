@@ -12,6 +12,7 @@ import '../sunucu.dart';
 import '../tema.dart';
 import 'formlar.dart';
 import 'kabuk.dart';
+import 'kamera.dart';
 import 'ortak.dart';
 
 class Profil extends StatefulWidget {
@@ -38,7 +39,7 @@ class _ProfilState extends State<Profil> {
             kutu(Kart(child: Row(children: [
               Container(width: 48, height: 48, alignment: Alignment.center, decoration: cv == null ? const Kabartma.uyari() : const Kabartma.nane(), child: Ikon('dosya', boy: 24, renk: cv == null ? sariKoyu : koyuYesil)), const SizedBox(width: 14),
               Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(c('CV dosyası'), style: tip(16.5, w6)), Text(cv ?? c('PDF, Word ya da fotoğraf yükleyebilirsiniz.'), maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(13.5, FontWeight.w400, yaziAcik))])), const SizedBox(width: 8),
-              Kucuk(cv == null ? c('Yükle') : c('Diğer'), basinca: () { Future<void> y() async { final d = await dosyaSec(); if (d != null) await dene(() async { await sunucu.yukle('/profil/cv', d, alan: 'cv'); yenileHepsi(); }, 'CV yüklendi.'); } cv == null ? y() : menuAc(c('CV dosyası'), [('goz', c('Aç'), () => belgeAc('/profil/cv'), false), ('yukle', c('Tekrar yükle'), y, false)]); }),
+              Kucuk(cv == null ? c('Yükle') : c('Diğer'), basinca: () { Future<void> y() async { final d = await belgeSor(c('CV dosyası')); if (d != null) await dene(() async { await sunucu.yukle('/profil/cv', d, alan: 'cv'); yenileHepsi(); }, 'CV yüklendi.'); } cv == null ? y() : menuAc(c('CV dosyası'), [('goz', c('Aç'), () => belgeAc('/profil/cv'), false), ('yukle', c('Tekrar yükle'), y, false)]); }),
             ]))),
             kutu(Bolum(c('İş deneyimi'), sag: c('Ekle'), basinca: _is)),
             if (isler.isEmpty) kutu(Padding(padding: const EdgeInsets.symmetric(horizontal: kenar), child: Text(c('Henüz iş deneyimi eklemediniz.'), style: tip(15, FontWeight.w400, yaziAcik)))),

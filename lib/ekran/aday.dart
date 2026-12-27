@@ -15,6 +15,7 @@ import '../sunucu.dart';
 import '../tema.dart';
 import 'formlar.dart';
 import 'foto.dart';
+import 'kamera.dart';
 import 'ortak.dart';
 
 const belgeDurum = {'bekliyor': 'Bekliyor', 'onay': 'Onaylandı', 'ret': 'Reddedildi'};
@@ -147,7 +148,7 @@ class BelgeSatiri extends StatelessWidget {
   final J b;
   final J? aday;
   Future<void> _yukle() async {
-    final d = await dosyaSec();
+    final d = await belgeSor(belgeAdi(b));
     if (d != null) await dene(() async { await sunucu.yukle('/adaylar/${aday!['id']}/belge/${b['tur']}', d); yenileHepsi(); }, 'Belge yüklendi');
   }
   @override

@@ -58,6 +58,63 @@ class AdaySatiri extends StatelessWidget {
       );
 }
 
+// Kartta görünen durum: sıra kişideyse ne yapacağı, değilse adayın bulunduğu adım
+const _sira = {
+  'admin': {'evrak': 'Belge onayı bekliyor', 'vize': 'Bakanlık başvurusu yapılacak', 'bakanlik': 'Bakanlıkta {n} gün geçti'},
+  'acenta': {'basvuru': 'Mülakata alın', 'mulakat': 'Otele sunun', 'evrak': 'Belge eksik', 'vize': 'Referans kodu girin', 'izin': 'Uçuş bilgisi girin'},
+  'otel': {'otel': 'Onayınızı bekliyor'},
+};
+String durumYazi(J a) {
+  final s = a['asama'];
+  if (a['isbasi'] != null) return c('İşe başladı');
+  if (a['bekliyor'] == true && s == 'ucus') return c(a['lojman'] == null ? 'Lojmanı planlayın' : 'İşe başlamasını onaylayın');
+  final is_ = a['bekliyor'] == true ? (_sira[oturum.rol] ?? const {})[s] : null;
+  return is_ == null ? oturum.etiket(s) : c(is_, {'n': a['gecen'] ?? 0});
+}
+
+class BilgiSatiri extends StatelessWidget {
+  const BilgiSatiri(this.l, {super.key});
+  final List<(String simge, String metin)> l;
+  @override
+  Widget build(BuildContext context) => Wrap(spacing: 15, runSpacing: 6, children: [for (final (s, m) in l) Row(mainAxisSize: MainAxisSize.min, children: [Ikon(s, boy: 18, renk: yesil), const SizedBox(width: 6), Flexible(child: Text(m, style: tip(14)))])]);
+}
+
+// Firmanın baş harfleri
+class HarfKutusu extends StatelessWidget {
+  const HarfKutusu(this.ad, {super.key});
+  final String ad;
+  @override
+  Widget build(BuildContext context) => ExcludeSemantics(child: Container(width: 52, height: 52, alignment: Alignment.center, decoration: const Kabartma.nane(r: 17), child: Text(bas(ad), textScaler: TextScaler.noScaling, style: tip(16.5, w7, koyuYesil))));
+}
+
+// Aday listesindeki kart
+class AdayKarti extends StatelessWidget {
+  const AdayKarti(this.a, {super.key});
+  final J a;
+  @override
+  Widget build(BuildContext context) {
+    final en = MediaQuery.sizeOf(context).width, bekler = a['bekliyor'] == true, yil = a['deneyim'] ?? 0;
+    return Butun(child: Padding(padding: const EdgeInsets.fromLTRB(kenar, 0, kenar, 12), child: Kaydir(
+      eylemler: [if ('${a['telefon'] ?? ''}'.isNotEmpty) ('telefon', c('Ara'), orta, () => ara(a['telefon'])), ('mesajlar', c('Mesaj'), yesil, () => dene(() => mesajYaz(a))), if (oturum.admin) ('cop', c('Sil'), kirmizi, () => adaySil(a))],
+      child: YuksekKart(ic: const EdgeInsets.fromLTRB(14, 14, 14, 13), basinca: () => git(AdayEkrani(a['id'], a)), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Yuz.k(a, boy: en < 370 ? 62 : 72, kare: true), const SizedBox(width: 14),
+          Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(a['ad'], maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(17, w6)), Text(isYeri(a), maxLines: 2, overflow: TextOverflow.ellipsis, style: tip(14, FontWeight.w400, yaziAcik)), const SizedBox(height: 6),
+            BilgiSatiri([if (!oturum.admin && yil > 0) ('canta', c('{n} yıl', {'n': yil})), if (!oturum.admin && '${a['dil'] ?? ''}'.isNotEmpty) ('dil', dilAdlari(a['dil'])), if (oturum.admin) ('ekip', a['acenta']), if (oturum.rol != 'otel' && a['otel'] != null) ('firmalar', a['otel'])]),
+          ])),
+        ]),
+        const Padding(padding: EdgeInsets.symmetric(vertical: 11), child: Divider(height: 1, thickness: 1, color: Color(0x1F3A5542))),
+        Row(children: [
+          ConstrainedBox(constraints: BoxConstraints(maxWidth: en * .48), child: Text(durumYazi(a), style: tip(14, w6, bekler ? sariKoyu : yazi, 1.25))), const SizedBox(width: 13),
+          Expanded(child: Row(children: [for (final (i, s) in adimlar(a).indexed) Expanded(child: Container(height: 6, margin: EdgeInsets.only(left: i == 0 ? 0 : 3), decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), color: s.$3.isEmpty ? const Color(0xFFDDE5DB) : ['ret', 'cikti'].contains(s.$1) ? kirmizi : s.$3 == 'simdi' ? altin : yesil)))])),
+          const SizedBox(width: 11), const Ikon('ok', boy: 17, renk: yaziAcik),
+        ]),
+      ])),
+    )));
+  }
+}
+
 Future<void> adaySil(J a, [VoidCallback? bitti]) => eminMi(c('Adayı sil'), c('{ad} adlı aday, belgeleri, mesajları ve hesabıyla birlikte silinir. Bu işlem geri alınamaz.', {'ad': a['ad']}), () async {
       await sunucu.gonder('/adaylar/${a['id']}/sil');
       bitti?.call(); haber(c('Aday silindi')); yenileHepsi();

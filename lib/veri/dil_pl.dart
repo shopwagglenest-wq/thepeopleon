@@ -397,7 +397,7 @@ const sozluk = <String, String>{
   'Belge listesi güncellendi.': 'Zaktualizowano listę dokumentów.',
   'Evrak Toplama adımındaki ve öncesindeki adaylardan bu belgeler istenir. Hepsi onaylanınca aday vize adımına geçer.': 'Te dokumenty są wymagane od kandydatów do końca etapu zbierania dokumentów. Po zatwierdzeniu wszystkich kandydat przechodzi do etapu wizy.',
   'Bütün ülkeler': 'Wszystkie kraje',
-  'Otel görür': 'Widoczny dla hotelu',
+  'Otel görür': 'Hotel widzi',
   'İstenmiyor': 'Niewymagany',
   'Her zaman istenir': 'Zawsze wymagany',
   'Listeden çıkar': 'Usuń z listy',

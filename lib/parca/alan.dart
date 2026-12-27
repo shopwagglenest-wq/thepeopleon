@@ -1,8 +1,12 @@
 // by-code yuEZ
 // Form alanları ve alttan açılan pencereler. Takvim, saat ve seçim listesi telefonun değil uygulamanın kendi çizimidir.
+import 'dart:typed_data' show ByteBuffer;
+import 'dart:ui' as ui;
 import 'package:file_picker/file_picker.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image/image.dart' as img;
 import '../arac.dart';
 import '../sunucu.dart';
 import '../tema.dart';
@@ -236,8 +240,22 @@ class _TakvimState extends State<_Takvim> {
 
 Future<Dosya?> dosyaSec({bool galeri = false}) async {
   final l = galeri ? await FilePicker.pickFiles(type: FileType.image) : await FilePicker.pickFiles(type: FileType.custom, allowedExtensions: ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png']);
-  return l.isEmpty ? null : Dosya(l.first.name, await l.first.xFile.readAsBytes());
+  return l.isEmpty ? null : hafiflet(Dosya(l.first.name, await l.first.xFile.readAsBytes()));
 }
+
+// Sunucu 10 MB'a kadar jpg ve png alır. Büyük ya da başka türdeki fotoğraf gönderilmeden önce küçük bir jpg olur.
+const _enUzun = 2600;
+Future<Dosya> hafiflet(Dosya d) async {
+  final tur = d.ad.split('.').last.toLowerCase(), b = d.icerik is Uint8List ? d.icerik as Uint8List : Uint8List.fromList(d.icerik);
+  if (['pdf', 'doc', 'docx'].contains(tur) || ['jpg', 'jpeg', 'png'].contains(tur) && b.length < 3 << 20) return d;
+  try {
+    final k = await ui.instantiateImageCodecWithSize(await ui.ImmutableBuffer.fromUint8List(b), getTargetSize: (w, h) { final o = _enUzun / (w > h ? w : h); return o < 1 ? ui.TargetImageSize(width: (w * o).round(), height: (h * o).round()) : const ui.TargetImageSize(); });
+    final r = (await k.getNextFrame()).image, ham = (await r.toByteData())!, en = r.width, boy = r.height;
+    r.dispose(); k.dispose();
+    return Dosya('${d.ad.contains('.') ? d.ad.substring(0, d.ad.lastIndexOf('.')) : d.ad}.jpg', await compute(_jpg, (ham.buffer, en, boy)));
+  } catch (_) { return d; } // açılamayan dosyanın yanıtını sunucu verir
+}
+Uint8List _jpg((ByteBuffer, int, int) r) => img.encodeJpg(img.Image.fromBytes(width: r.$2, height: r.$3, bytes: r.$1, numChannels: 4), quality: 86);
 
 // Alanları gösterir, değerleri `deger` içinde toplar
 class Form_ extends StatefulWidget {

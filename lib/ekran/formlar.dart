@@ -8,7 +8,9 @@ import '../parca/parca.dart';
 import '../parca/sayfa.dart';
 import '../sunucu.dart';
 import 'aday.dart';
+import 'adaylar.dart';
 import 'arama.dart';
+import 'kabuk.dart';
 import 'ortak.dart';
 
 Future<Map<String, String>> firmalar(String tur) async => {for (final f in (await sunucu.al('/firmalar'))['liste']) if (f['tur'] == tur) '${f['id']}': '${f['ad']}, ${f['sehir']}'};
@@ -38,6 +40,21 @@ void talepFormu([J? t]) => dene(() async {
         if (yer.isNotEmpty) Alan('otel', c('Otel'), tur: 'secim', secenek: yer), Alan('pozisyon', c('Pozisyon'), tur: 'secim', secenek: pozisyonlar, deger: t?['pozisyon']), Alan('adet', c('Kişi sayısı'), tur: 'sayi', enCok: 3, deger: t?['adet']), Alan('baslangic', c('İşe başlama tarihi'), tur: 'gun', deger: t?['baslangic']),
         Alan('dil', c('İstenen diller'), gerekli: false, deger: t?['dil']), Alan('aciklama', c('Açıklama'), tur: 'metin', gerekli: false, deger: t?['aciklama']), Alan('lojman', c('Lojman var'), tur: 'kutu', deger: t?['lojman'] ?? false),
       ], gonder: (v) async { if (v['lojman'] != true) v.remove('lojman'); await sunucu.gonder('/talepler${t == null ? '' : '/${t['id']}'}', v); haber(t == null ? c('Talep oluşturuldu') : c('Talep düzenlendi')); yenileHepsi(); });
+    });
+
+// Acenta, mülakattaki adaylarından birini talebe sunar. Aynı meslekten olanlar üstte durur.
+void adayOner(J t) => dene(() async {
+      final l = <J>[];
+      Object? sonra;
+      do { final r = await sunucu.al('/adaylar', {'asama': 'mulakat', 'sonra': sonra}); l.addAll((r['liste'] as List).cast<J>()); sonra = r['sonra']; } while (sonra != null && l.length < 300);
+      if (l.isEmpty) {
+        if (!await formAc(baslik: c('Önerilecek aday yok'), dugme: c('Adaylarıma git'), metin: c('Otele yalnız mülakat aşamasındaki adaylar sunulur. Önce adayınızı ekleyin ve mülakata alın.'), gonder: (_) async {})) return;
+        adaySuzgeci.value = ''; sekme.value = 'adaylar';
+        return gezgin.currentState!.popUntil((r) => r.isFirst);
+      }
+      final uyan = l.where((a) => a['pozisyon'] == t['pozisyon']), diger = l.where((a) => a['pozisyon'] != t['pozisyon']);
+      await formAc(baslik: c('Aday öner'), alt: '${t['otel']}, ${c(t['pozisyon'])}', dugme: c('Otele sun'), alanlar: [Alan('aday', c('Aday'), tur: 'secim', secenek: {for (final a in uyan.followedBy(diger)) '${a['id']}': '${a['ad']}, ${c(a['pozisyon'])}'})],
+          gonder: (v) async { await sunucu.gonder('/adaylar/${v['aday']}/islem/sun', {'talep': t['id']}); haber(c('Aday otele sunuldu')); yenileHepsi(); });
     });
 
 void yeniFirma([J eski = const {}, String? tur]) => formAc(baslik: c('Yeni firma'), dugme: c('Firmayı ekle'), alanlar: [

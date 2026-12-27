@@ -280,7 +280,7 @@ class _KaydirState extends State<Kaydir> with SingleTickerProviderStateMixin {
         if (_an.value > .5) Positioned(top: 4, bottom: 4, right: 0, width: max(_an.value, .1), child: ClipRect(child: Row(children: [
           for (final (s, e, r, f) in widget.eylemler) Expanded(child: Dokun(basinca: () { _kapat(); f(); }, etiket: e, kucul: .94, child: Container(
             margin: const EdgeInsets.only(right: 6), decoration: BoxDecoration(color: r, borderRadius: BorderRadius.circular(22)),
-            child: OverflowBox(maxWidth: 74, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Yuvarlak(s, etiket: e, zemin: Colors.transparent, boy: 34, dolu: true), Text(e, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(12, w6, Colors.white))])),
+            child: OverflowBox(minWidth: 0, maxWidth: 74, child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Yuvarlak(s, etiket: e, zemin: Colors.transparent, boy: 34, dolu: true), Text(e, maxLines: 1, overflow: TextOverflow.ellipsis, style: tip(12, w6, Colors.white))])),
           ))),
         ]))),
         Transform.translate(offset: Offset(-_an.value, 0), child: GestureDetector(onTap: _an.value > 4 ? _kapat : null, child: AbsorbPointer(absorbing: _an.value > 4, child: cocuk))),

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import '../arac.dart';
 import '../oturum.dart';
 import '../parca/alan.dart';
+import '../parca/butun.dart';
 import '../parca/damla.dart';
 import '../parca/parca.dart';
 import '../parca/sayfa.dart';
@@ -29,14 +30,37 @@ class _AdaylarState extends State<Adaylar> {
   void _ciz() => setState(() {});
   @override
   Widget build(BuildContext context) {
-    final s = adaySuzgeci.value;
+    final s = adaySuzgeci.value, otel = oturum.rol == 'otel', kisa = MediaQuery.sizeOf(context).height < 700; // kısa telefonda ilk kart da sığsın
     return SonsuzListe<J>(
       anahtar: 'adaylar$s|$_ara', baslik: '[[${c('Adaylar')}]]', sol: benim(), sag: zil(), bos: c('Bu aramaya uyan aday yok.'), dipte: dipPayi,
-      getir: (sonra) => sunucu.al('/adaylar', {'ara': _ara, if (s == 'isler') 'isler': 1 else 'asama': s, 'sonra': sonra}),
-      ust: [AraKutusu(c('Ad, e-posta veya pozisyon'), (v) => setState(() => _ara = v)), const SizedBox(height: 12), Haplar(secili: s, sec: (k) => adaySuzgeci.value = k, secenek: {'': c('Tümü'), 'isler': c('İşlem bekleyenler'), for (final a in oturum.asamalar) if (!(oturum.rol == 'otel' && ['basvuru', 'mulakat'].contains(a[0]))) a[0]: c(a[1])}), const SizedBox(height: 10)],
-      satir: (a) => AdaySatiri(a),
+      getir: (sonra) async {
+        final q = {'ara': _ara, if (s == 'isler') 'isler': 1 else 'asama': s, if (otel) 'grup': 1, 'sonra': sonra};
+        if (sonra != null) return await sunucu.al('/adaylar', q);
+        final r = await Future.wait([sunucu.al('/adaylar', q), sunucu.al('/adaylar/sayilar'), if (otel) sunucu.al('/talepler')]);
+        return {...r[0], 'sayilar': r[1], if (otel) 'talepler': {for (final t in r[2]['liste']) t['id']: t}};
+      },
+      ust: [AraKutusu(c('Ad, e-posta veya pozisyon'), (v) => setState(() => _ara = v)), const SizedBox(height: 12)],
+      ustCiz: (ilk) => [Haplar(secili: s, sec: (k) => adaySuzgeci.value = k, secenek: _haplar(ilk?['sayilar'], s, otel)), const SizedBox(height: 14)],
+      bolum: otel ? (ilk, once, a) => _talepBasi(kisa, ilk, once, a) : null, satir: AdayKarti.new,
     );
   }
+}
+
+// Yalnız adayı olan adımlar, yanında kaç kişi olduğuyla
+Map<String, String> _haplar(J? say, String secili, bool otel) {
+  final asama = (say?['asama'] ?? const {}) as Map, isler = say?['isler'] ?? 0;
+  return {
+    '': c('Tümü'),
+    if (secili == 'isler' || isler > 0 && !(otel && isler == asama['otel'])) 'isler': '${c('İşlem bekleyenler')} $isler',
+    for (final a in oturum.asamalar) if (secili == a[0] || (asama[a[0]] ?? 0) > 0) a[0]: '${otel && a[0] == 'otel' ? c('Onayınızı bekleyen') : c(asamaKisa[a[0]]!)} ${asama[a[0]] ?? 0}',
+  };
+}
+// Otelde adaylar sunuldukları talebin altında durur
+Widget? _talepBasi(bool kisa, J? ilk, J? once, J a) {
+  final t = once?['talep_id'] == a['talep_id'] ? null : ilk?['talepler']?[a['talep_id']];
+  return t == null ? null : Butun(pay: 66, child: Padding(padding: EdgeInsets.fromLTRB(kenar, once == null ? 0 : 12, kenar, kisa ? 6 : 10), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Semantics(header: true, child: Text(c('{p} talebiniz', {'p': c(t['pozisyon'])}), style: tip(18.5, w7))), if (!kisa) Text(c('{a} kişiden {n} kişi tamam', {'a': t['adet'], 'n': t['onayli']}), style: tip(14, FontWeight.w400, yaziAcik)),
+      ])));
 }
 
 class AraKutusu extends StatefulWidget {
@@ -58,15 +82,16 @@ class _AraKutusuState extends State<AraKutusu> {
 
 // Kaydırdıkça devamı gelen liste. Süzgeç değişince eski liste yenisi gelene kadar yerinde durur.
 class SonsuzListe<T> extends StatefulWidget {
-  const SonsuzListe({super.key, required this.anahtar, required this.baslik, required this.getir, required this.satir, required this.bos, this.ust = const [], this.ustCiz, this.sol, this.sag, this.dipte = 40, this.alan = 'liste', this.tasma = 0, this.kart = false});
+  const SonsuzListe({super.key, required this.anahtar, required this.baslik, required this.getir, required this.satir, required this.bos, this.ust = const [], this.ustCiz, this.bolum, this.sol, this.sag, this.dipte = 40, this.alan = 'liste', this.tasma = 0, this.simge});
   final String anahtar, baslik, bos, alan;
   final Future<J> Function(Object? sonra) getir;
   final Widget Function(T) satir;
+  final Widget? Function(J? ilk, T? once, T bu)? bolum; // satırın üstüne gelen başlık
   final List<Widget> ust;
   final List<Widget> Function(J? ilk)? ustCiz;
   final Widget? sol, sag;
   final double dipte, tasma;
-  final bool kart;
+  final String? simge; // liste boşken görünen
   @override
   State<SonsuzListe<T>> createState() => _SonsuzState<T>();
 }
@@ -106,11 +131,15 @@ class _SonsuzState<T> extends State<SonsuzListe<T>> {
     try { final v = await widget.getir(_sonra); if (mounted && bu == _no) setState(() { _l = [..._l!, ...(v[widget.alan] as List).cast<T>()]; _sonra = v['sonra']; }); } on Hata catch (e) { haber(e.mesaj, kotu: true); }
     _mesgul = false;
   }
+  Widget _satir(int i) {
+    final s = widget.satir(_l![i]), b = widget.bolum?.call(_ilk, i == 0 ? null : _l![i - 1], _l![i]);
+    return b == null ? s : Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [b, s]);
+  }
   @override
   Widget build(BuildContext context) => Sayfa(baslik: widget.baslik, sol: widget.sol, sag: widget.sag, tasma: widget.tasma, dipte: widget.dipte, yenile: _al, kaydirici: _kay, icerik: [
         kutu(Column(children: [...widget.ust, ...?widget.ustCiz?.call(_ilk)])),
         if (_l == null) kutu(_hata == null ? const Iskelet() : Bos(_hata!, simge: 'ret'))
-        else if (_l!.isEmpty) kutu(Bos(widget.bos))
-        else SliverList.builder(itemCount: _l!.length + 1, itemBuilder: (_, i) => i < _l!.length ? widget.satir(_l![i]) : _sonra == null ? const SizedBox() : const Padding(padding: EdgeInsets.all(20), child: Center(child: Damla()))),
+        else if (_l!.isEmpty) kutu(widget.simge == null ? Bos(widget.bos) : Bos(widget.bos, simge: widget.simge!))
+        else SliverList.builder(itemCount: _l!.length + 1, itemBuilder: (_, i) => i < _l!.length ? _satir(i) : _sonra == null ? const SizedBox() : const Padding(padding: EdgeInsets.all(20), child: Center(child: Damla()))),
       ]);
 }

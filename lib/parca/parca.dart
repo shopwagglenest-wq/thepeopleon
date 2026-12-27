@@ -245,6 +245,14 @@ class Satir extends StatelessWidget {
   }
 }
 
+class Simge extends StatelessWidget {
+  const Simge(this.ad, {super.key, this.boy = 46});
+  final String ad;
+  final double boy;
+  @override
+  Widget build(BuildContext context) => Container(width: boy, height: boy, alignment: Alignment.center, decoration: const Kabartma.nane(), child: Ikon(ad, boy: boy * .5, renk: koyuYesil));
+}
+
 class Bolum extends StatelessWidget {
   const Bolum(this.ad, {super.key, this.sag, this.basinca});
   final String ad;

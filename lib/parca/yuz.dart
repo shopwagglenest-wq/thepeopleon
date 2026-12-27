@@ -21,12 +21,12 @@ Future<Uint8List?> _resimAl(String ad) => _yolda[ad] ??= () async {
 void resimleriUnut() => _resimler.clear();
 
 class Yuz extends StatefulWidget {
-  const Yuz(this.ad, {super.key, this.foto, this.simge, this.biz = false, this.boy = 50, this.halka = false});
-  Yuz.k(Map k, {super.key, this.boy = 50, this.halka = false}) : ad = '${k['ad'] ?? ''}', foto = k['foto'], simge = null, biz = false;
+  const Yuz(this.ad, {super.key, this.foto, this.simge, this.biz = false, this.boy = 50, this.halka = false, this.kare = false});
+  Yuz.k(Map k, {super.key, this.boy = 50, this.halka = false, this.kare = false}) : ad = '${k['ad'] ?? ''}', foto = k['foto'], simge = null, biz = false;
   final String ad;
   final String? foto, simge;
   final double boy;
-  final bool halka, biz;
+  final bool halka, biz, kare; // kare: aday kartındaki köşeleri yuvarlak görsel
   @override
   State<Yuz> createState() => _YuzState();
 }
@@ -46,11 +46,11 @@ class _YuzState extends State<Yuz> {
   }
   @override
   Widget build(BuildContext context) {
-    final boy = widget.boy, b = _b;
+    final boy = widget.boy, b = _b, kose = widget.kare ? boy * .3 : boy / 2;
     return ExcludeSemantics(child: Container(
-      width: boy, height: boy, alignment: Alignment.center, decoration: widget.biz ? const Kabartma.koyu() : const Kabartma.nane(),
-      foregroundDecoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: widget.halka ? orta : const Color(0xB3FFFFFF), width: widget.halka ? 2 : 1.2)),
-      child: widget.biz ? Logo(en: boy * .8) : widget.simge != null ? Ikon(widget.simge!, boy: boy * .42, renk: koyuYesil) : ClipOval(child: Stack(fit: StackFit.expand, children: [
+      width: boy, height: boy, alignment: Alignment.center, decoration: widget.biz ? const Kabartma.koyu() : Kabartma.nane(r: kose),
+      foregroundDecoration: BoxDecoration(borderRadius: BorderRadius.circular(kose), border: Border.all(color: widget.halka ? orta : const Color(0xB3FFFFFF), width: widget.halka ? 2 : 1.2)),
+      child: widget.biz ? Logo(en: boy * .8) : widget.simge != null ? Ikon(widget.simge!, boy: boy * .42, renk: koyuYesil) : ClipRRect(borderRadius: BorderRadius.circular(kose), child: Stack(fit: StackFit.expand, children: [
         CustomPaint(painter: _Kisi(widget.ad.codeUnits.fold(0, (t, x) => t + x) % 3)),
         if (b != null) Image.memory(b, fit: BoxFit.cover, gaplessPlayback: true, cacheWidth: (boy * MediaQuery.devicePixelRatioOf(context)).round().clamp(40, 320), filterQuality: FilterQuality.medium,
             errorBuilder: (_, _, _) => const SizedBox(), frameBuilder: (_, w, kare, hemen) => hemen || _hazirdi ? w : AnimatedOpacity(opacity: kare == null ? 0 : 1, duration: const Duration(milliseconds: 260), child: w)),
